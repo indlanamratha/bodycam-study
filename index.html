@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Body-Camera Escalation Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a research graphics desk — calm, exact, no drama added to dramatic footage.
+   IDEA: an analyst's coding sheet come alive: one row per signal channel, aligned to the footage.
+   PICTURE: five risk strips, one per clip, on one time axis — then the live viewer with dashboard.
+   COLOUR+TYPE: white ground, graphite ink, one muted sequential risk ramp; Public Sans, Plex Mono for timecodes only.
+   LAYOUT: finding + five-clip overview, guided walkthrough, case tabs, viewer, lanes, evidence, sheet, method. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#131517);--panel:light-dark(#f6f6f4,#1b1e21);--ink:light-dark(#16191c,#eceae6);--ink2:light-dark(#4a5058,#b6bbc1);--ink3:light-dark(#7a8088,#868c93);
+--rule:light-dark(#dedcd6,#30343a);--rule2:light-dark(#ecebe7,#25282c);--accent:light-dark(#1f4e79,#8fb4d8);--other:light-dark(#9aa0a6,#8a9096);
+--s1:light-dark(#b4532a,#e3905f);--s2:light-dark(#8a6418,#d4ae5a);--s3:light-dark(#7d4a86,#c497cc);--p1:light-dark(#2f5d86,#86b0d8);--p2:light-dark(#2f7566,#7cc3b1);--p5:light-dark(#4f5fa6,#a3afe6);
+--r0:light-dark(#ecebe6,#2a2d30);--r1:light-dark(#d6dccb,#3b4233);--r2:light-dark(#e8d8a2,#5b5232);--r3:light-dark(#e1b07a,#7b5531);--r4:light-dark(#c97a52,#9b5238);--r5:light-dark(#9c3b2b,#bd4d3c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em;text-wrap:balance}p{text-wrap:pretty}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-underline-offset:3px}button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px;border-bottom:1px solid var(--rule);font-size:14px}
+.top b{font-weight:700}.top span{color:var(--ink3)}.top nav{display:flex;gap:20px;flex-wrap:wrap}.top nav a{color:var(--ink2);text-decoration:none}
+.hero{padding-block:clamp(40px,6vw,88px) 28px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end}
+.kick{font-size:14px;color:var(--ink3);margin-bottom:14px}
+.hero h1{font-size:clamp(34px,4.6vw,60px);line-height:1.04;letter-spacing:-.025em;font-weight:600}
+.hero p{color:var(--ink2);font-size:18px;max-width:56ch;margin:0}
+.go{margin-top:22px;display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:0 22px 0 18px;min-height:48px;font-size:15px;font-weight:600;cursor:pointer}
+.go small{font-weight:400;opacity:.7}.go:hover{opacity:.9}
+.clips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;padding-block:8px 36px}
+.clip{background:none;border:0;padding:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.clip img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:6px;background:#0e0f10;filter:saturate(.75);transition:filter .2s}
+.clip:hover img{filter:saturate(1)}
+.clip b{font-size:14.5px;font-weight:600;display:block}.clip span{font-size:12.5px;color:var(--ink3)}
+.clip .bar{position:relative;height:6px;background:var(--rule2);border-radius:3px;overflow:hidden}.clip .bar i{position:absolute;top:0;bottom:0}
+.clipkey{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink3);padding-bottom:8px}.clipkey i{display:inline-block;width:14px;height:6px;border-radius:2px;margin-right:5px;vertical-align:1px}
+.notice{border:1px solid var(--rule);border-radius:6px;padding:12px 16px;font-size:14px;color:var(--ink2);margin-bottom:28px}.notice b{color:var(--ink)}
+@media(max-width:960px){.clips{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:18px;padding-block:32px 20px}.top nav{display:none}}@media(max-width:560px){.clips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap">
+<header class="top"><div><b>Smart Body-Camera Analytics</b> <span>· research demonstration</span></div>
+<nav><a href="#research">Research</a><a href="#viewer">Viewer</a><a href="#method">Method</a><a href="#limits">Limitations</a><a href="#team">Team</a></nav></header>
+<section class="hero">
+  <div>
+    <div class="kick">Smart Body-Camera research · College of Management, UMass Boston</div>
+    <h1>A movement alone does not tell the whole story. Context does.</h1>
+  </div>
+  <div>
+    <p>An exploratory research prototype. It explores how computer vision and human-reviewed behavioural observations can support structured analysis of public body-camera footage. YOLOv8 Pose estimates body keypoints and ByteTrack follows each person across frames; the movement cues they produce are organised into time-indexed scene assessments. Human review supplies the context, so no single movement is treated as an automatic sign of aggression, threat or intent.</p>
+    <p class="meta">Five public body-camera clips · Four observation channels · Human-in-the-loop review</p>
+    <button class="go" id="tourGo"><svg width="12" height="13" viewBox="0 0 11 12"><path d="M0 0l11 6L0 12z" fill="currentColor"/></svg>Watch the guided walkthrough <small id="tourLen">5 min</small></button>
+  </div>
+</section>
+<div class="clips" id="strips"></div>
+<div class="clipkey"><span>Scene assessment under each clip:</span><span><i style="background:var(--r1)"></i>1 very low</span><span><i style="background:var(--r2)"></i>2 low</span><span><i style="background:var(--r3)"></i>3 moderate</span><span><i style="background:var(--r4)"></i>4 high</span><span><i style="background:var(--r5)"></i>5 very high</span></div>
+<div class="notice" role="note"><b>Content notice.</b> Real police body-camera footage released to the public, including physical force and a drawn firearm. Labels describe only what can be seen, or what the team’s coding sheet records. It is a computer-vision-assisted research prototype that helps analysts organise and review observable events, demonstrating a proposed workflow for retrospective analysis. It is not a system that detects dangerous people, not a validated risk detection system, and not a tool for real-time or enforcement decisions about any person.</div>
+</div>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin-bottom:16px}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:12px 16px 10px;cursor:pointer;text-align:left;min-height:44px}
+.tab b{display:block;font-size:15px}.tab span{font-size:12.5px;color:var(--ink3)}.tab[aria-selected=true]{border-bottom-color:var(--ink)}
+.casehead{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
+.casehead h2{font-size:24px}.casehead p{margin:4px 0 0;color:var(--ink2);max-width:70ch}
+.facts{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--ink3)}.facts b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.stage{position:relative;aspect-ratio:16/9;background:#0e0f10;cursor:pointer;overflow:hidden;max-width:100%;border-radius:8px 8px 0 0}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%}.stage canvas{pointer-events:none}
+.tc{position:absolute;left:10px;top:8px;font:12px "IBM Plex Mono",monospace;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;pointer-events:none}
+.big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}.big span{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.btn{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:0 12px;min-height:36px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink3)}.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:inline-flex}.seg .btn{border-radius:0}.seg .btn:first-child{border-radius:6px 0 0 6px}.seg .btn:last-child{border-radius:0 6px 6px 0}.seg .btn+.btn{border-left:0}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2);cursor:pointer}.chk input{accent-color:var(--ink);margin:0;width:16px;height:16px}
+.time{margin-left:auto;font-size:13px;color:var(--ink2)}
+.narr{border:1px solid var(--ink);border-top:0;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start;background:var(--bg)}
+.narr .ch{font-size:12.5px;color:var(--ink3)}.narr p{margin:2px 0 0;font-size:17px;line-height:1.45;max-width:68ch}
+.narr .nb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prog{grid-column:1/-1;height:3px;background:var(--rule2)}.prog i{display:block;height:100%;background:var(--ink);width:0}
+@media(max-width:1020px){.viewer{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.time{margin-left:0;width:100%}.tab{padding:10px 10px 8px}.narr{grid-template-columns:minmax(0,1fr)}.narr .nb{justify-content:flex-start}.narr p{font-size:16px}}
+</style>
+<style>
+.rq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;padding-block:8px 44px}
+.rq h2{font-size:22px;margin-bottom:10px}.rq p{margin:0;color:var(--ink2);font-size:16px;max-width:62ch}
+.rq ol{margin:0;padding-left:20px;color:var(--ink2);font-size:15.5px}.rq li{margin-bottom:8px;padding-left:4px}
+
+.src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding-block:8px 40px}.src h2{font-size:22px;margin:0 0 10px}.src p{color:var(--ink2);margin:0 0 14px}.src ol{margin:0;padding-left:20px;color:var(--ink2);font-size:15.5px}.src li{margin-bottom:8px}.hero .meta{font-size:13.5px;color:var(--ink3);letter-spacing:.02em}
+@media(max-width:860px){.src{grid-template-columns:minmax(0,1fr);gap:22px}.rq{grid-template-columns:minmax(0,1fr);gap:22px}}
+</style>
+<section class="wrap rq" id="research">
+  <div><h2>Research objective</h2><p>To explore how computer-vision pose observations can support structured, context-aware review of body-camera footage. The prototype combines automated person detection, multi-person tracking and pose estimation with human-reviewed behavioural coding, to examine observable changes in scene-level escalation.</p></div>
+  <div><h2>Questions this prototype explores</h2><ol>
+    <li>How reliably can pose estimation represent visible body posture in moving, first-person footage?</li>
+    <li>How can multi-person tracking keep each person’s observations consistent across frames?</li>
+    <li>How can automated pose cues be combined with human-reviewed context without treating any single movement as an automatic sign of escalation?</li></ol></div>
+</section>
+<section class="wrap src" id="sources">
+  <div><h2>Where each channel comes from</h2><p>YOLOv8 Pose generates the pose observations, and the keypoint rules turn them into movement cues; only cues tagged <span class="tag ai">automated</span> come straight from the model. An analyst verifies those cues against the footage and writes the body-movement descriptions in the dashboard. Gesture and facial expression are the analyst’s observations, and voice comes from the team’s existing coding sheet.</p>
+    <div class="scroll"><table class="d"><thead><tr><th>Channel</th><th>Source</th></tr></thead><tbody>
+      <tr><td>Body movement</td><td>Pose cues generated automatically; descriptions written by an analyst who verifies them</td></tr>
+      <tr><td>Gesture</td><td>Pose observations, interpreted by an analyst</td></tr>
+      <tr><td>Facial expression</td><td>Analyst’s visual observation, only when the face is visible</td></tr>
+      <tr><td>Voice</td><td>The team’s coding sheet; no audio is analysed automatically</td></tr>
+    </tbody></table></div></div>
+  <div><h2>What the prototype adds</h2><p>It connects automated pose observations and multi-person tracking to a synchronised video timeline, so an analyst can review observable events over shorter intervals while the team’s original coding-sheet data is preserved.</p><ol>
+    <li><b>Automated pose observations.</b> YOLOv8 Pose estimates body keypoints, which are used by geometric rules to flag selected posture cues.</li>
+    <li><b>Multi-person tracking.</b> ByteTrack associates detections across frames; an analyst reviews identity continuity and corrects fragmented tracks where necessary.</li>
+    <li><b>Time-indexed scene analysis.</b> Events, cues and scene assessments sit on one timeline you can move through.</li>
+    <li><b>Human-in-the-loop interpretation.</b> An analyst reviews the automated observations against the footage and the team’s coding criteria.</li></ol></div>
+</section>
+<main class="wrap" id="viewer">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="casehead"><div><h2 id="cTitle">Loading…</h2><p id="cPurpose"></p></div><div class="facts" id="cFacts"></div></div>
+  <div class="viewer">
+    <div>
+      <div class="stage" id="stage"><video id="vid" playsinline muted preload="auto"></video><canvas id="cv"></canvas><div class="tc mono" id="tc"></div><div class="big" id="big"><span><svg width="22" height="24" viewBox="0 0 22 24"><path d="M2 0l20 12L2 24z" fill="#16191c"/></svg></span></div></div>
+      <div class="narr" id="narr" hidden>
+        <div><div class="ch" id="nCh"></div><p id="nTx"></p></div>
+        <div class="nb"><button class="btn" id="nPause">Pause</button><button class="btn" id="nNext">Next</button><button class="btn" id="nExit">Exit walkthrough</button></div>
+        <div class="prog"><i id="nProg"></i></div>
+      </div>
+      <div class="ctl">
+        <button class="btn" id="play"><svg width="11" height="12" viewBox="0 0 11 12"><path id="pi" d="M0 0l11 6L0 12z" fill="currentColor"/></svg><span id="pt">Play</span></button>
+        <div class="seg"><button class="btn" id="back">−1 s</button><button class="btn" id="fwd">+1 s</button></div>
+        <div class="seg" aria-label="Speed"><button class="btn" data-rate=".25">¼×</button><button class="btn" data-rate=".5">½×</button><button class="btn" data-rate="1" aria-pressed="true">1×</button></div>
+        <label class="chk"><input type="checkbox" id="oBox" checked>Boxes</label>
+        <label class="chk"><input type="checkbox" id="oPose" checked>Body pose</label>
+        <label class="chk"><input type="checkbox" id="oStrip" checked>Assessment strip</label>
+        <span class="time mono" id="time"></span>
+      </div>
+
+<style>
+.lanes{margin-top:14px}.lanes h3{font-size:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.lanes h3 span{font-weight:400;font-size:12.5px;color:var(--ink3)}
+#lane{position:relative;height:300px;margin-top:6px;touch-action:none;cursor:pointer}#lane svg{position:absolute;inset:0;width:100%;height:100%}
+#lane text{font:11px "Public Sans",sans-serif;fill:var(--ink2)}#lane text.m{font-family:"IBM Plex Mono",monospace;fill:var(--ink3);font-size:10.5px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink3);margin-top:6px}.key i{display:inline-block;width:12px;height:12px;vertical-align:-2px;margin-right:5px}
+</style>
+      <div class="lanes">
+        <h3>Signal channels and scene assessment <span>Click or drag to seek · dashed cells: channel not observable</span></h3>
+        <div id="lane"><svg id="laneSvg" role="img" aria-label="Four channel lanes, automated pose cues and the scene assessment over time"></svg></div>
+        <div class="key" id="key"></div>
+      </div>
+    </div>
+
+<style>
+.dash{border:1px solid var(--rule);background:var(--panel);border-radius:8px;overflow:hidden}
+.dash section{padding:14px 16px;border-bottom:1px solid var(--rule)}.dash section:last-child{border-bottom:0}
+.dash h4{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--ink2)}
+.risk{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center}
+.rn{font-size:46px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.rn small{font-size:18px;color:var(--ink3);font-weight:500}
+.rl{font-weight:600}.rs{font-size:13.5px;color:var(--ink2);line-height:1.35}
+.ramp{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:10px}.ramp i{height:6px;opacity:.28}.ramp i.on{opacity:1}
+ul.why{list-style:none;margin:0;padding:0;font-size:13.5px;color:var(--ink2)}ul.why li{padding:2px 0 2px 14px;position:relative}ul.why li::before{content:"";position:absolute;left:0;top:12px;width:7px;height:1px;background:var(--ink3)}
+#people{max-height:520px;overflow:auto}
+.pc{border-top:1px solid var(--rule2);padding-top:10px;margin-top:10px}.pc:first-child{border-top:0;padding-top:0;margin-top:0}
+.pc header{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:4px}.pc header i{width:11px;height:11px;border:2px solid currentColor;flex:none}
+.pc header b{color:var(--ink);font-weight:600}.pc header span{margin-left:auto;font-weight:400;font-size:12px;color:var(--ink3);text-align:right}
+.pc table{width:100%;border-collapse:collapse;font-size:13px}.pc td{padding:4px 0;vertical-align:top;border-bottom:1px solid var(--rule2)}.pc tr:last-child td{border-bottom:0}
+.pc td:first-child{width:28%;color:var(--ink3);padding-right:8px}.pc td.na{color:var(--ink3);font-style:italic}
+.tag{display:inline-block;font-size:10.5px;color:var(--ink3);border:1px solid var(--rule);padding:0 4px;margin-left:4px;white-space:nowrap;font-style:normal;vertical-align:1px}.tag.ai{color:var(--accent);border-color:var(--accent)}
+.speech p{margin:0 0 8px;font-size:13.5px}.speech b{font-weight:600}.speech span{display:block;color:var(--ink3);font-size:12px}
+ol.log{list-style:none;margin:0;padding:0;font-size:13px;max-height:180px;overflow:auto}
+ol.log li{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:3px 0;color:var(--ink3);cursor:pointer}ol.log li.p{color:var(--ink2)}ol.log li.n{color:var(--ink);font-weight:600}
+</style>
+    <aside class="dash" aria-live="polite">
+      <section><h4>Scene assessment (0–5)</h4><div class="risk"><div class="rn" id="rn">–</div><div><div class="rl" id="rl"></div><div class="rs" id="rs"></div></div></div><div class="ramp" id="ramp"></div></section>
+      <section><h4>Why this score</h4><ul class="why" id="why"></ul></section>
+      <section><h4>People and their signals</h4><div id="people"></div></section>
+      <section class="speech"><h4>Speech recorded in the coding sheet</h4><div id="speech"></div></section>
+      <section><h4>Event log</h4><ol class="log" id="log"></ol></section>
+    </aside>
+  </div>
+</main>
+
+<style>
+.band{padding-block:56px 8px}
+.band>header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:40px;border-top:1px solid var(--ink);padding-top:14px;margin-bottom:22px}
+.band>header h2{font-size:26px;line-height:1.15}.band>header p{margin:0;color:var(--ink2);max-width:64ch}
+.cues{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cue{border:1px solid var(--rule);border-radius:8px;background:var(--bg);padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.cue:hover{border-color:var(--ink3)}.cue h3{font-size:16px}.cue p{margin:0;font-size:13.5px;color:var(--ink2)}
+.cue .t{font-size:12px;color:var(--ink3)}.cue .v{margin-top:auto;padding-top:6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}.cue .v i{width:26px;height:6px}
+.scroll{overflow-x:auto}
+table.d{width:100%;border-collapse:collapse;font-size:13.5px}
+table.d th{text-align:left;font-weight:600;font-size:12.5px;color:var(--ink2);border-bottom:1px solid var(--ink);padding:6px 10px 6px 0}
+table.d td{border-bottom:1px solid var(--rule);padding:7px 10px 7px 0;vertical-align:top}.riskk td:first-child{white-space:nowrap;padding-right:18px}
+.st-ok{color:var(--p2);font-weight:600}.st-no{color:var(--s1);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.st{padding:14px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}.st h3{font-size:15px;margin-bottom:6px}.st p{margin:0;font-size:13.5px;color:var(--ink2)}
+.st em{display:inline-block;margin-top:8px;font-style:normal;font-size:12px;color:var(--ink3);border:1px solid var(--rule);padding:0 6px}
+.notes{columns:2;column-gap:36px;font-size:14.5px;color:var(--ink2)}.notes p{margin:0 0 12px;break-inside:avoid}.notes b{color:var(--ink)}
+footer{margin-top:64px;padding-block:22px 40px;border-top:1px solid var(--rule);font-size:13px;color:var(--ink3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:860px){.band>header,.two{grid-template-columns:minmax(0,1fr);gap:14px}.steps{grid-template-columns:minmax(0,1fr)}.notes{columns:1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink3)}.stack td:empty{display:none}}
+</style>
+<div class="wrap">
+  <section class="band" id="cuesBand"><header><h2 id="cuesTitle"></h2><p id="cuesIntro"></p></header><div class="cues" id="cues"></div></section>
+
+  <section class="band" id="attrBand" hidden><header><h2>Who did what, and who said what</h2><p id="attrIntro">Tracking keeps each person’s box on the right body. Speech is harder: the sheet names a speaker, but without sound some lines cannot be tied to one officer on screen. Each line is marked matched or not.</p></header>
+    <div class="scroll"><table class="d stack" id="attrTable"><thead><tr><th>Sheet ID</th><th>On screen</th><th>Speech in the sheet</th><th>Attribution</th><th>Reason</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="band" id="sheet"><header><h2>Coding sheet and demo, side by side</h2><p>The team’s sheet scores each person once for a whole time range. The demo keeps those labels and speech lines, then refines the scene score for each stretch of video from what is visible. Where the two differ, both are shown. The prototype does not modify the original dataset.</p></header>
+    <div class="scroll" style="margin-bottom:22px"><table class="d"><thead><tr><th>Team’s coding sheet</th><th>This demo</th></tr></thead><tbody>
+      <tr><td>Human-coded observations</td><td>Automated pose observations, reviewed by an analyst</td></tr>
+      <tr><td>One row per person per time range</td><td>One scene assessment per stretch of video</td></tr>
+      <tr><td>Original time ranges</td><td>Shorter, more detailed intervals</td></tr>
+      <tr><td>Original labels, speech and scores, unchanged</td><td>Separate demo scores with the analyst’s written reasons</td></tr>
+    </tbody></table></div>
+    <p style="font-size:14px;color:var(--ink3);margin:0 0 14px">The sheet does not define how its overall risk is set, and in some rows it sits below the same person’s channel scores (clip00010, S1: overall 1–2, a channel at 5). The demo does not change the sheet’s values; it shows them beside the demo score.</p>
+    <div class="scroll"><table class="d stack" id="sheetTable"><thead><tr><th>Person</th><th>Sheet range</th><th>Activity</th><th>Gesture</th><th>Face</th><th>Voice</th><th>Sheet overall risk</th><th>Demo scene assessment</th></tr></thead><tbody></tbody></table></div>
+    <p style="font-size:14px;color:var(--ink3);margin:14px 0 0">Time ranges: each tab shows the excerpt Dr. Wang selected. The coding sheet may cover a longer or different window; sheet-based labels keep their original time ranges.</p>
+    <div id="sheetNotes" class="notes" style="margin-top:18px"></div>
+  </section>
+
+  <section class="band" id="method"><header><h2>Method</h2><p>What is automated, what an analyst decided, and what comes from the team’s sheet. Every signal on the page carries one of these tags.</p></header>
+    <div class="steps">
+      <div class="st"><h3>Prepare footage</h3><p>Cut each segment Dr. Wang specified, crop out the player interface, normalise to 1280×720 at 30 frames per second.</p><em>FFmpeg</em></div>
+      <div class="st"><h3>Detect and estimate pose</h3><p>YOLOv8 Pose (You Only Look Once, version 8) detects each person and estimates 17 body keypoints. It runs on every second frame of the 30 fps video, about 15 processed frames per second.</p><em>YOLOv8 Pose</em></div><div class="st"><h3>Track identities</h3><p>ByteTrack associates detections across frames; an analyst reviews identity continuity and corrects fragmented tracks where necessary.</p><em>ByteTrack</em></div>
+      <div class="st"><h3>Automatic body cues</h3><p>Simple geometric rules on the keypoints flag a hand raised above the shoulder, a hand near the head, an arm extended sideways, or a lying position. These are descriptions of posture, not of intent. Shown with the <span class="tag ai">automated</span> tag.</p><em>Rules on keypoints</em></div>
+      <div class="st"><h3>Review identities</h3><p>An analyst checks the tracks against the footage, joins fragments that belong to the same person and assigns IDs as in the sheet (P = officer, S = civilian; S is the sheet’s label and does not mean the person is a suspect). Grey dashed boxes are people detected but not given a role.</p><em>Analyst</em></div>
+      <div class="st"><h3>Code the scene</h3><p>For this demo, the analyst reviews each stretch of video, checks the automated pose cues, and writes the body-movement, gesture and facial observations where visible. Voice is carried over from the team’s coding sheet with its original time range. The analyst also records a separate scene assessment with written reasons, on the sheet’s 0–5 scale. The sheet’s own scores stay as recorded. How the scene assessment is reached is explained below.</p><em>Analyst, using the sheet’s scale</em></div>
+    </div>
+    <div style="margin-top:28px"><h3 style="font-size:17px;margin-bottom:10px">Technical implementation</h3><div class="scroll"><table class="d"><thead><tr><th>Component</th><th>Technology</th><th>Purpose</th></tr></thead><tbody>
+      <tr><td>Video preprocessing</td><td>FFmpeg</td><td>Cut each excerpt, crop the player interface, normalise to 1280×720 at 30 fps</td></tr>
+      <tr><td>Person detection and pose</td><td>YOLOv8 Pose (Ultralytics, Python)</td><td>Find each person and estimate 17 body keypoints</td></tr>
+      <tr><td>Multi-person tracking</td><td>ByteTrack</td><td>Keep each person’s identity across frames</td></tr>
+      <tr><td>Movement cues</td><td>Geometric rules on keypoints</td><td>Flag observable postures: hand raised, hand near head, arm extended, lying</td></tr>
+      <tr><td>Scene interpretation</td><td>Human review</td><td>Contextual scene assessment with written reasons</td></tr>
+      <tr><td>Visualisation</td><td>HTML, JavaScript and Canvas</td><td>Video player with synchronised boxes, poses, timeline and dashboard</td></tr>
+    </tbody></table></div></div>
+    <style>.how{margin-top:28px;border:1px solid var(--rule);border-radius:10px;padding:20px 22px;background:var(--panel)}.how h3{font-size:17px;margin-bottom:8px}.how p,.how li{font-size:15px;color:var(--ink2);max-width:80ch}.how ul{margin:8px 0 0;padding-left:20px}.how li{margin-bottom:6px}</style>
+    <div class="how"><h3>How the scene assessment is reached</h3>
+      <p>The scene score is an analyst judgement, not a formula. It is not an average of the four channel scores. The analyst reviews the observable signals, the events in that stretch and the team’s coding criteria, then records the score with the reasons that support it.</p>
+      <ul>
+        <li><b>The most serious observed event is the starting point.</b> The analyst then weighs the surrounding context, such as distance, physical contact, visible weapons and other observable signals, before recording the final score with its reasons. In these clips, a firearm aimed at a person at close range was coded 5 even when the person’s hands were open; physical force without a weapon was coded 4.</li>
+        <li><b>Context is recorded, not averaged.</b> Open hands, no resistance or increasing distance are listed beside the score. They can hold the score at a lower level when there is no weapon or force, but they do not cancel a more serious event.</li>
+        <li><b>Distance is a contextual consideration.</b> The definitions provide the starting point for scoring, while distance and surrounding circumstances are documented as context. Any departure from the starting level must be explained in the analyst’s written rationale. For example, the final stretch of clip00012 includes a restraint that was already under control and distant from the camera officer; the analyst records the contextual reasons for the assigned score. This is a documented contextual adjustment for this demonstration, not a change to the general definition of restraint.</li>
+        <li><b>The score is for the scene, not a person.</b> It is set for each stretch of video. A new stretch starts when the most serious visible event changes: a firearm drawn, aimed or lowered, contact starting or ending, a person going to the ground. Per-clip summaries use the highest score reached, which does not mean the whole clip stayed at that level.</li>
+        <li><b>Missing channels are left empty.</b> A face that is not visible or a voice that is not recorded is marked “not observable” and is neither counted as zero nor guessed.</li>
+        <li><b>Automated pose cues are supporting evidence only.</b> A raised hand flagged by the pose model is checked in context; on its own it never changes the score.</li>
+        <li><b>Contact is not all the same.</b> The scale separates four kinds: <i>contact</i>, a touch that guides or reassures; <i>restraint</i>, holding or controlling a person who is not resisting; <i>resistance</i>, what the person does: struggling against an officer or breaking away; and <i>force</i>, what an officer does: pushing, dragging, pinning or a takedown. Contact alone does not raise the score; restraint is 3, and force or resistance is 4.</li>
+        <li><b>Working rules, pending confirmation.</b> These are operating rules for this demo, including the line between a weapon visible, held and aimed. They still need the team’s confirmation and are not an established or validated standard.</li>
+        <li><b>0 to 5 throughout.</b> Channels and scenes use the same 0–5 scale from the coding sheet. No scene in these five clips was scored 0, so scene scores here run from 1 to 5.</li>
+      </ul>
+    </div>
+    <div class="two" style="margin-top:28px">
+      <div><h3 style="font-size:16px;margin-bottom:8px">Escalation scale</h3><div class="scroll"><table class="d riskk" id="scale"><thead><tr><th>Score</th><th>Meaning</th></tr></thead><tbody></tbody></table></div></div>
+      <div><h3 style="font-size:16px;margin-bottom:8px">Notes and limits</h3><div class="notes" style="columns:1">
+        <p><b>Voice.</b> Voice is not extracted automatically from the footage. Speech and vocal tone come from the team’s coding sheet, are shown for the sheet’s original time range, and are not treated as second-by-second outputs.</p>
+        <p><b>Faces and emotions.</b> Facial expressions are descriptive observations only. An emotion word such as fear or confusion means the visible signs (raised eyebrows, wide eyes) may be consistent with it; footage cannot establish what a person feels. Expressions are not used on their own to infer intent, threat or dangerousness. Faces that are blurred, masked, turned away, badly lit or in motion are marked unavailable and get no facial score.</p>
+        <p><b>Weapons.</b> A weapon is recorded by what can be seen: carried or holstered, held, aimed, fired, or not visible. These are kept apart because they mean very different things for the scene.</p>
+        <p><b>Fields not used.</b> The sheet also records whether a person seems to be lying, perceived gender and race, and whether someone appears dead or unconscious. The demo does not use these: truthfulness cannot be judged from video, perceived demographics are a coder’s impression rather than a confirmed identity, and a person lying still is described only as what is seen.</p>
+        <p><b>Posture is not intent.</b> A raised or extended arm, a lying position or physical contact does not by itself mean aggression or force. Scores describe what was observed under the team’s criteria.</p>
+        <p><b>Camera wearer.</b> Identification follows the team’s coding rules, and the camera wearer is normally left out of the tracking boxes. In clip00010 the original sheet identifies the camera-wearing officer as P1. The demo keeps that label, shows the officer’s signals without a box, and flags the case for manual review.</p>
+      </div></div>
+    </div>
+  </section>
+  <section class="band" id="limits"><header><h2>Current evaluation and limitations</h2><p>This is a demonstration, not an evaluation. It shows what the approach can do on five selected clips; it does not yet show how accurately or reliably it does it.</p></header>
+    <div class="two">
+      <div class="notes" style="columns:1">
+        <p><b>Not yet measured.</b> Detection precision and recall, pose-estimation accuracy, tracking identity consistency, agreement between human coders (the demo coding was done by one analyst, so inter-rater reliability has not been established), and agreement between automated cues and manually verified observations. No accuracy figures are reported because none have been measured.</p>
+        <p><b>Preliminary frame review.</b> A preliminary frame-review set has been prepared to support manual checking of person detection, tracking identities, pose quality and automated movement cues. This review is separate from a formal performance evaluation; quantitative accuracy and reliability measures have not yet been established.</p>
+        <p><b>Small, selected sample.</b> Five public clips chosen to show different interaction types. Results here do not generalise to other footage.</p>
+        <p><b>Known weaknesses.</b> Pose estimates are affected by occlusion, fast camera movement, lighting and viewing angle. Tracking IDs can break when people overlap or leave the frame; these were corrected by hand. Faces are often not visible. Voice comes from the coding sheet rather than the footage.</p>
+        <p><b>Not a predictive model.</b> The escalation scale is the team’s coding framework; it has not been validated as a predictor of outcomes.</p>
+      </div>
+      <div class="notes" style="columns:1">
+        <p><b>Future work.</b></p>
+        <ul style="margin:0 0 12px;padding-left:20px">
+          <li>Evaluate on a larger and more varied set of footage.</li>
+          <li>Measure person-detection and tracking performance against hand-labelled frames.</li>
+          <li>Have independent coders annotate the same clips and report inter-rater agreement.</li>
+          <li>Test how consistent scene-level coding is across coders and clips.</li>
+          <li>Examine possible demographic and contextual biases.</li>
+          <li>Study whether the tool can assist retrospective footage review without making automated judgements about individuals.</li>
+        </ul>
+        <p><b>Intended use.</b> Research and retrospective analysis only. Not for real-time officer decision-making, automated threat classification or enforcement decisions.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="sources"><header><h2>Footage sources and selection</h2><p>All five clips were selected by Dr. Wang from the team’s coded set, each to show a different kind of interaction. The five clips are publicly accessible body-camera videos selected from the team’s coded dataset. Original publishing agencies and release dates are being verified. They are shown here for non-commercial research demonstration; redistribution is subject to the original source’s terms.</p></header>
+    <div class="scroll"><table class="d stack"><thead><tr><th>Clip</th><th>Why it was selected</th><th>Excerpt</th><th>Source</th><th>Access date</th></tr></thead><tbody>
+      <tr><td>clip00027</td><td>A relatively calm interaction: speaking, turning or raising a hand does not automatically indicate high risk</td><td class="mono">00:05–00:24</td><td><a href="https://youtu.be/mmrNtSeA1I0">youtu.be/mmrNtSeA1I0</a></td><td>December 2026</td></tr>
+      <tr><td>clip00010</td><td>Main example: visible facial features, body movement, physical control, firearm at close range</td><td class="mono">00:33–01:05</td><td><a href="https://youtu.be/NHc-VDZLjrw">youtu.be/NHc-VDZLjrw</a></td><td>December 2026</td></tr>
+      <tr><td>clip00012</td><td>Several people interacting, physical contact and intervention</td><td class="mono">00:20–01:10</td><td><a href="https://youtu.be/jRTLfm0TG1U">youtu.be/jRTLfm0TG1U</a></td><td>December 2026</td></tr>
+      <tr><td>clip00034</td><td>Several officers: person tracking and attribution of actions and speech</td><td class="mono">00:46–01:07</td><td><a href="https://youtu.be/0_RAvYe73JE">youtu.be/0_RAvYe73JE</a></td><td>December 2026</td></tr>
+      <tr><td>clip00017</td><td>Short supplementary example: pointing gestures and coordination in a store</td><td class="mono">00:20–00:28</td><td><a href="https://youtu.be/uNgWubMXEKA">youtu.be/uNgWubMXEKA</a></td><td>December 2026</td></tr>
+    </tbody></table></div>
+    <p style="font-size:14px;color:var(--ink3);margin:14px 0 0">Original publishing agency and release date: not yet verified for any of the five clips. The links are the videos used by the team, not confirmed agency sources.</p>
+  </section>
+
+  <style>
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .mem{display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:start;padding:22px;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+  .mono-i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:19px;color:var(--bg);background:var(--ink)}
+  .mem .r{font-size:13px;color:var(--ink3)}.mem h3{font-size:20px;margin:2px 0 4px}.mem p{margin:0;font-size:14.5px;color:var(--ink2);line-height:1.5}
+  .credits{margin-top:20px;font-size:13.5px;color:var(--ink3);max-width:80ch}
+  </style>
+  <section class="band" id="team"><header><h2>Research team</h2><p>Smart Body-Camera research project, College of Management, University of Massachusetts Boston.</p></header>
+    <div class="team">
+      <div class="mem"><div class="mono-i" aria-hidden="true">EW</div><div><div class="r">Principal investigator</div><h3>Dr. Edwin Wang</h3><p>Assistant Professor of Management Science and Information Systems<br>College of Management, University of Massachusetts Boston</p></div></div>
+      <div class="mem" id="m2" hidden><div class="mono-i" aria-hidden="true"></div><div><div class="r">Co-investigator</div><h3></h3><p></p></div></div>
+      <div class="mem" id="m3" hidden><div class="mono-i" aria-hidden="true"></div><div><div class="r">Co-investigator</div><h3></h3><p></p></div></div>
+      <div class="mem"><div class="mono-i" aria-hidden="true" style="background:var(--accent)">NI</div><div><div class="r">Student researcher · demo design, tracking and analysis</div><h3>Namratha Indla</h3><p>M.S. Information Technology<br>College of Management, University of Massachusetts Boston</p></div></div>
+    </div>
+    <p class="credits">Coding scheme and coded data: Smart Body-Camera research team. Footage: publicly accessible body-camera videos selected by the research team and linked below. Original publishing agencies and release dates are pending verification. Tracking with YOLOv8 pose and ByteTrack; all labels reviewed by an analyst.</p>
+  </section>
+  <footer><span>Smart Body-Camera Analytics · College of Management, University of Massachusetts Boston · research demonstration</span>
+  <span>Sources: <a href="https://youtu.be/mmrNtSeA1I0">clip00027</a> · <a href="https://youtu.be/NHc-VDZLjrw">clip00010</a> · <a href="https://youtu.be/jRTLfm0TG1U">clip00012</a> · <a href="https://youtu.be/0_RAvYe73JE">clip00034</a> · <a href="https://youtu.be/uNgWubMXEKA">clip00017</a></span></footer>
+</div>
+
+<script>
+{
+const FPS=30,LV=["None","Very low","Low","Moderate","High","Very high"];
+const LVD=["No escalation indicators observed (used for channels; no scene in these clips scored 0).","Routine interaction. Any contact only guides or reassures (a hand on the shoulder); no visible weapon, no sudden movement, calm tone where the sheet records one.","Crowding, close coordination or mild tension, with nothing directed at a person and no physical contact.","Sudden movement, concealment (hands not visible), or restraint of a person who is not resisting, such as holding someone back or keeping a handcuffed person on the ground.","Force or resistance: an officer pushing, dragging, pinning or taking someone to the ground; a person struggling against or breaking away from officers; or a bystander grabbing at officers. Also a close-range confrontation with a person emerging from a concealed location, when the whole observed interaction is confrontational (for example, an officer reaching for the person at arm’s length while commands are shouted); the emergence alone does not set the score, or a firearm drawn but not aimed, including just after it was aimed.","A firearm aimed at a person at close range, or force used while a weapon is drawn."];
+const CH=[["body","Body movement"],["gesture","Gesture"],["face","Facial expression"],["voice","Voice"]];
+const CUE={1:"Hand raised",2:"Hand near head",4:"Lying position",8:"Arm extended"};
+const CASES=[
+ {id:"calm",file:"c27.json",tab:"Calm stop",sub:"clip00027 · 00:05–00:24"},
+ {id:"tense",file:"c10.json",tab:"High-conflict arrest",sub:"clip00010 · 00:33–01:05"},
+ {id:"contact",file:"c12.json",tab:"Several people, contact",sub:"clip00012 · 00:20–01:10"},
+ {id:"officers",file:"c34.json",tab:"Several officers",sub:"clip00034 · 00:46–01:07"},
+ {id:"pointing",file:"c17.json",tab:"Pointing in a store",sub:"clip00017 · 00:20–00:28"}];
+const NOTES={
+ calm:[["Sheet and demo agree.","Both score the whole segment at 1. The demo adds where each ordinary cue happens and why it did not raise the score."],["P1’s face.","The sheet lists P1’s expression as neutral. In this release P1’s face is blurred by the department, so the demo marks it “not visible”."]],
+ tense:[["Sheet risk per person versus demo scene assessment.","The sheet gives P1 a 5 and S1 a 1 for the whole range. The demo scores the scene, which rises from 3 during the search to 5 once the firearm is aimed, and drops to 4 when it is out of view."],["Camera wearer as P1.","The coding rules say not to record the officer wearing the camera, but in this clip that officer is the one the sheet codes as P1. The demo follows the sheet and shows P1’s signals without a box."]],
+ contact:[["Sheet covers a later moment.","The sheet codes clip00012 at 01:49–02:06, after this segment. Its rows and speech are shown for reference only; the segment Dr. Wang chose (00:20–01:10) is coded here from the footage."],["Roles by description.","The demo names people by what they wear (woman in white top, woman in blue jacket) rather than by sheet ID, because the sheet does not cover this stretch."]],
+ officers:[["Six officers, one handcuffing.","The sheet’s P5, the officer handcuffing, is clearly on screen. The standing officers (P1–P4) are detected and boxed in grey, but which one said which line needs the audio."],["Sheet score versus demo.","The sheet scores 4 for the whole range. The demo gives 4 while he is pulled up by the arms, and 3 while he lies still with officers standing by."]],
+ pointing:[["Two officers, not three.","The sheet lists P1, P2 and P3; only two officers appear in this eight-second segment. Their speech is shown, but who said which line needs the audio."],["Pointing.","The sheet’s pointing finger (S1) is the arm entering from the right at 00:23.5. The person is mostly off-frame."]]};
+const TOUR=[
+ {c:"calm",at:5.0,hold:12,ch:"Introduction",say:"Five body-camera clips. Each one is read through body movement, gesture, facial expression and voice, and an analyst records a scene score from 0 to 5 under the team’s coding criteria. We start with a calm traffic stop."},
+ {c:"calm",from:5.0,to:7.4,rate:.75,ch:"1 · Calm stop",say:"The driver steps out when asked. Movement is slow and follows the officer’s request: scene assessment 1."},
+ {c:"calm",from:7.4,to:8.8,rate:.4,ch:"1 · Calm stop",say:"He lifts an open hand while talking. The palm is open and away from the officer, so it is not coded as escalation."},
+ {c:"calm",from:8.8,to:20.4,rate:1,ch:"1 · Calm stop",say:"The officer walks back to the patrol car and the driver turns to watch him, then waits on the sidewalk. Turning slowly is not escalation."},
+ {c:"calm",from:20.4,to:22.4,rate:.4,ch:"1 · Calm stop",say:"Here the pose model flags a raised hand automatically. In context it is his hand to his own head, with no one near, so the score stays at 1."},
+ {c:"calm",at:21.9,hold:7,ch:"1 · Calm stop",say:"This is the point of the calm example: an automated cue is supporting evidence, not a verdict. It is read together with everything else in the scene."},
+ {c:"tense",at:33.0,hold:8,ch:"2 · High-conflict arrest",say:"Now the main high-conflict example, behind a house. The officer wearing the camera searches beside two recycling bins."},
+ {c:"tense",from:33.0,to:36.0,rate:.5,ch:"2 · High-conflict arrest",say:"A person is found hiding in the bin. He raises open hands, recorded as an offsetting signal; the close-range discovery of a concealed person is coded 4."},
+ {c:"tense",from:36.0,to:40.6,rate:.5,ch:"2 · High-conflict arrest",say:"The officer pulls him out by the hair, he falls onto his back, and a firearm is drawn. Physical force, then a weapon."},
+ {c:"tense",at:41.6,hold:8,ch:"2 · High-conflict arrest",say:"Score 5: a firearm aimed at him from close range, with shouted commands recorded in the coding sheet. His face is described as raised eyebrows and an open mouth; the sheet records fear."},
+ {c:"tense",from:41.6,to:50.5,rate:.75,ch:"2 · High-conflict arrest",say:"He lies still and raises both hands. The pose model flags the raised hands; the analyst lists them as offsetting, but the aimed firearm keeps the score at 5."},
+ {c:"tense",from:50.5,to:57.0,rate:1,ch:"2 · High-conflict arrest",say:"The score drops to 4 while the firearm is out of view."},
+ {c:"tense",at:57.0,hold:6,ch:"2 · High-conflict arrest",say:"The firearm is aimed again while the officer pins him by the shoulder: force and a weapon at the same moment, scene assessment 5."},
+ {c:"tense",from:57.0,to:65.0,rate:1,ch:"2 · High-conflict arrest",say:"The officer looks around the yard, then aims again as he speaks from the ground."},
+ {c:"tense",at:64.5,hold:6,ch:"2 · High-conflict arrest",say:"In 32 seconds the scene went from a search to a firearm at close range. In the lanes below the video, body, gesture, face and voice all reach 4 or 5 together."},
+ {c:"contact",at:20.0,hold:8,ch:"3 · Several people, contact",say:"A public hall with press cameras and many people. The detector finds everyone in view; grey boxes are people without an assigned role."},
+ {c:"contact",from:20.0,to:28.0,rate:1,ch:"3 · Several people, contact",say:"People are seated and waiting. Scene assessment 1."},
+ {c:"contact",from:28.0,to:33.0,rate:.4,ch:"3 · Several people, contact",say:"A woman runs across the room toward a group. A sudden run in a crowded room raises the scene assessment to 3."},
+ {c:"contact",from:33.0,to:39.0,rate:.5,ch:"3 · Several people, contact",say:"Officers and civilians are in physical contact. A woman in a blue jacket pulls at the officers: scene assessment 4."},
+ {c:"contact",from:39.0,to:47.0,rate:.5,ch:"3 · Several people, contact",say:"The camera officer holds people back with an open palm. Then the woman in blue reaches for an officer’s arm while another person is held on the floor."},
+ {c:"contact",at:44.4,hold:6,ch:"3 · Several people, contact",say:"Two kinds of contact at once: a bystander touching an officer, and a person restrained on the floor. Each is attributed to the right people."},
+ {c:"contact",from:47.0,to:70.0,rate:1,ch:"3 · Several people, contact",say:"The groups separate and the crowd settles. The score falls to 2 as contact ends."},
+ {c:"contact",at:69.5,hold:6,ch:"3 · Several people, contact",say:"Here the higher assessment came from contact between many people, not from a weapon. The tracker keeps people apart; the analyst assigns their roles."},
+ {c:"officers",at:46.0,hold:8,ch:"4 · Several officers",say:"A scene with six or more officers. The task here is attribution: which person did what, and who said what."},
+ {c:"officers",from:46.0,to:53.5,rate:.75,ch:"4 · Several officers",say:"Officers stand around a person on the ground. The officer handcuffing him is matched to the sheet’s P5."},
+ {c:"officers",from:53.5,to:57.5,rate:.5,ch:"4 · Several officers",say:"She pulls him up by the handcuffed arms: physical force, scene assessment 4. His face, when visible, shows worry."},
+ {c:"officers",at:56.0,hold:9,ch:"4 · Several officers",say:"The sheet records four shouted lines from different officers. Only P5 can be tied to a person on screen; the others need the audio to attribute correctly."},
+ {c:"officers",from:57.5,to:67.0,rate:1,ch:"4 · Several officers",say:"He lies handcuffed while officers stand by. Scene assessment 3."},
+ {c:"officers",at:66.5,hold:6,ch:"4 · Several officers",say:"Tracking people is solved here; attributing speech is not without sound. That is a clear next step for the project."},
+ {c:"pointing",at:20.0,hold:7,ch:"5 · Pointing in a store",say:"A short supplementary example inside a grocery store."},
+ {c:"pointing",from:20.0,to:23.0,rate:.75,ch:"5 · Pointing in a store",say:"Officers walk through the store. A store employee talks with his hands."},
+ {c:"pointing",from:23.0,to:25.6,rate:.25,ch:"5 · Pointing in a store",say:"A man at the edge of the frame points. Both officers look where he points and answer calmly. Pointing here gives directions; it is not accusatory."},
+ {c:"pointing",from:25.6,to:28.0,rate:1,ch:"5 · Pointing in a store",say:"The officers move off the way he pointed. The assessment stays at 2: coordination, not confrontation."},
+ {c:"pointing",at:27.9,hold:15,ch:"Summary",say:"Across five clips, the same movements — a raised hand, a turn, a pointing finger — mean different things in different scenes. The prototype detects them; the score depends on the context around them. This is an exploratory demonstration; measuring its accuracy is future work."}];
+
+const $=id=>document.getElementById(id);const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
+const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return String(m).padStart(2,"0")+":"+s.toFixed(1).padStart(4,"0")};
+const pcol=p=>{const k=p.toLowerCase();return ["s1","s2","s3","p1","p2","p5"].includes(k)?`--${k}`:(k[0]==="s"?"--s1":"--p1")};
+const vid=$("vid"),cv=$("cv"),ctx=cv.getContext("2d");
+const data={};let C=null,CID=null,trk={},lastSeg=-1,lastEv=-2,lastF=-1;const opt={box:true,pose:true,strip:true};
+
+$("ramp").innerHTML=LV.map((_,i)=>`<i data-i="${i}" style="background:var(--r${i})"></i>`).join("");
+document.querySelector("#scale tbody").innerHTML=LV.map((l,i)=>`<tr><td><span style="display:inline-block;width:12px;height:12px;background:var(--r${i});vertical-align:-1px;margin-right:8px"></span>${i} · ${l}</td><td>${LVD[i]}</td></tr>`).join("");
+$("key").innerHTML=LV.map((l,i)=>`<span><i style="background:var(--r${i})"></i>${i}</span>`).join("")+`<span><i style="border:1px dashed var(--ink3)"></i>not observable</span><span><i style="background:var(--ink2);width:3px"></i>automated pose cue</span><span><i style="border-top:2px dashed var(--ink2);height:0;width:16px"></i>coding-sheet score</span>`;
+$("tabs").innerHTML=CASES.map(c=>`<button class="tab" role="tab" data-id="${c.id}" aria-selected="false"><b>${c.tab}</b><span>${c.sub}</span></button>`).join("");
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{stopTour();location.hash=b.dataset.id}));
+
+const T=()=>vid.currentTime+(C?C.start:0);
+const segAt=t=>{const S=C.segments;for(let i=S.length-1;i>=0;i--)if(t>=S[i].s-1e-6)return i;return 0};
+const seek=t=>{vid.currentTime=Math.max(0,Math.min(C.end-C.start-0.04,t-C.start));draw(true)};
+
+/* ---------- overview strips ---------- */
+function drawStrips(){
+  $("strips").innerHTML=CASES.map(c=>{const d=data[c.id];if(!d)return"";const L=d.end-d.start,f=c.file.replace(".json","");
+    return `<button class="clip" data-k="${c.id}"><img src="th_${f}.jpg" alt="${esc(c.tab)}, ${d.clip}" loading="lazy"><div class="bar">${d.segments.map(g=>`<i style="left:${(g.s-d.start)/L*100}%;width:${(g.e-g.s)/L*100}%;background:var(--r${g.risk})"></i>`).join("")}</div><div><b>${esc(c.tab)}</b><span>${d.clip} · ${Math.round(L)} s</span></div></button>`}).join("");
+  $("strips").querySelectorAll(".clip").forEach(b=>b.addEventListener("click",()=>{stopTour();location.hash=b.dataset.k;$("viewer").scrollIntoView({behavior:"smooth"})}));
+}
+
+/* ---------- lanes ---------- */
+const lane=$("laneSvg");let LX=null;
+function drawLanes(){
+  if(!C)return;const W=lane.clientWidth,H=lane.clientHeight;if(!W)return;
+  const L=W<520?78:120,R=8,top=18,rowH=26,gap=4,X=t=>L+(t-C.start)/(C.end-C.start)*(W-L-R);LX=X;
+  let h="",y=top;
+  C.scenes.forEach((s,i)=>{h+=`<text x="${X(s.s)+3}" y="12" class="m">${i+1}</text><line x1="${X(s.s)}" x2="${X(s.s)}" y1="0" y2="${H-20}" stroke="var(--rule)"/>`});
+  CH.forEach(([k,lab])=>{h+=`<text x="0" y="${y+17}">${W<520?lab.split(" ")[0]:lab}</text>`;
+    C.segments.forEach(g=>{const v=g.ch[k],x=X(g.s),w=Math.max(1,X(g.e)-x-1);
+      h+=v==null?`<rect x="${x+.5}" y="${y+.5}" width="${Math.max(0,w-1)}" height="${rowH-1}" fill="none" stroke="var(--ink3)" stroke-dasharray="3 3" opacity=".6"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${rowH}" fill="var(--r${v})"/>`});
+    y+=rowH+gap});
+  h+=`<text x="0" y="${y+13}">${W<520?"Pose cues":"Automated pose"}</text>`;
+  Object.entries(C.pcues).forEach(([p,arr],pi)=>arr.forEach(([f,m])=>{if(m)h+=`<rect x="${X(f/FPS+C.start)}" y="${y+2+(pi%3)*6}" width="2" height="6" fill="var(${pcol(p)})"/>`}));
+  y+=24;const rT=y+6,rH=H-20-rT,RY=r=>rT+rH-r/5*rH;
+  h+=`<text x="0" y="${rT+12}">Scene assessment</text>`;
+  for(let r=0;r<=5;r++)h+=`<line x1="${L}" x2="${W-R}" y1="${RY(r)}" y2="${RY(r)}" stroke="var(--rule2)"/><text x="${L-12}" y="${RY(r)+4}" class="m">${r}</text>`;
+  C.segments.forEach(g=>h+=`<rect x="${X(g.s)}" y="${RY(g.risk)}" width="${Math.max(1,X(g.e)-X(g.s))}" height="${RY(0)-RY(g.risk)}" fill="var(--r${g.risk})" opacity=".85"/>`);
+  let d="";C.segments.forEach((g,i)=>d+=(i?"L":"M")+X(g.s)+","+RY(g.risk)+"L"+X(g.e)+","+RY(g.risk));
+  h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  if(!C.sheet.outside){const sr=Math.max(...Object.values(C.sheet.risk));h+=`<line x1="${L}" x2="${W-R}" y1="${RY(sr)}" y2="${RY(sr)}" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="6 4"/>`}
+  C.events.forEach(e=>h+=`<path d="M${X(e.t)-4},${H-8}L${X(e.t)+4},${H-8}L${X(e.t)},${H-15}Z" fill="var(--ink2)"/>`);
+  const span=C.end-C.start,step=span>40?(W<520?20:10):span>25?(W<520?10:5):span>12?(W<520?5:2):(W<520?2:1);
+  for(let t=Math.ceil(C.start/step)*step;t<=C.end-span*.04;t+=step)h+=`<text x="${X(t)}" y="${H}" text-anchor="middle" class="m">${fmt(t).slice(1,5)}</text>`;
+  h+=`<line id="ph" x1="0" x2="0" y1="0" y2="${H-16}" stroke="var(--accent)" stroke-width="2"/>`;
+  lane.innerHTML=h;movePh();
+}
+function movePh(){const p=lane.querySelector("#ph");if(p&&LX){const x=LX(T());p.setAttribute("x1",x);p.setAttribute("x2",x)}}
+function laneSeek(e){if(!LX)return;stopTour();const r=lane.getBoundingClientRect(),W=r.width,L=W<520?78:120,f=(e.clientX-r.left-L)/(W-L-8);seek(C.start+Math.max(0,Math.min(1,f))*(C.end-C.start))}
+let drag=false;lane.addEventListener("pointerdown",e=>{drag=true;lane.setPointerCapture(e.pointerId);laneSeek(e)});lane.addEventListener("pointermove",e=>{if(drag)laneSeek(e)});lane.addEventListener("pointerup",()=>drag=false);
+
+/* ---------- dashboard ---------- */
+function cueAt(p,f){const a=C.pcues[p];if(!a)return null;let lo=0,hi=a.length-1,b=-1;while(lo<=hi){const m=(lo+hi)>>1;if(a[m][0]<=f){b=m;lo=m+1}else hi=m-1}return b>=0&&f-a[b][0]<=3?a[b][1]:null}
+const boxAt=(p,f)=>{const m=trk[p];return m?m.get(f):null};
+const cueTxt=m=>m?Object.entries(CUE).filter(([k])=>m&k).map(([,v])=>v).join(", "):"";
+function people(t,f){
+  const g=C.segments[segAt(t)];
+  $("people").innerHTML=Object.entries(C.people).map(([p,info])=>{const s=g.sig[p]||{},b=info.track?boxAt(p,f):null,cm=cueAt(p,f),ct=cueTxt(cm);
+    if(info.track&&!b&&(!g.sig[p]||/^(Not in view|Out of view|Out of frame)/.test(s.body||"")))return `<div class="pc"><header style="color:var(${pcol(p)})"><i></i><b>${p} · ${esc(info.role)}</b><span>not in view</span></header></div>`;
+    const st=!info.track?"no box (camera wearer)":b?"tracked":"not in view";
+    const row=(lab,v,tag)=>{const na=/^(Not |Too far|Blurred|Covered|Out of|Turned away|Mask)/.test(v||"");return `<tr><td>${lab}</td><td class="${na?"na":""}">${esc(v||"Not coded")}${tag?` <i class="tag">${tag}</i>`:""}</td></tr>`};
+    return `<div class="pc"><header style="color:var(${pcol(p)})"><i></i><b>${p} · ${esc(info.role)}</b><span>${st}</span></header><table>
+      ${row("Body",s.body,"analyst")}${info.track?`<tr><td>Pose</td><td class="${ct?"":"na"}">${ct?esc(ct):(b?"No cue flagged":"No pose in view")} <i class="tag ai">automated</i></td></tr>`:""}
+      ${row("Gesture",s.gesture,"analyst")}${row("Face",s.face,"analyst")}${row("Voice",s.voice,/sheet/.test(s.voice||"")?"sheet":"")}</table></div>`}).join("");
+}
+function dash(t,f){
+  const i=segAt(t),g=C.segments[i];
+  if(i!==lastSeg){lastSeg=i;$("rn").innerHTML=`${g.risk}<small>/5</small>`;$("rn").style.color=g.risk>=4?"var(--r5)":"var(--ink)";
+    $("rl").textContent=LV[g.risk];$("rs").textContent=g.label;$("why").innerHTML=g.why.map(w=>`<li>${esc(w)}</li>`).join("");
+    document.querySelectorAll("#ramp i").forEach(x=>x.classList.toggle("on",+x.dataset.i<=g.risk))}
+  people(t,f);
+  let ev=-1;C.events.forEach((e,k)=>{if(t>=e.t)ev=k});
+  if(ev!==lastEv){lastEv=ev;$("log").querySelectorAll("li").forEach((li,k)=>li.className=k<ev?"p":k===ev?"n":"");
+    const n=$("log").querySelector("li.n");if(n)$("log").scrollTop=Math.max(0,n.offsetTop-$("log").offsetTop-50)}
+}
+
+/* ---------- overlay ---------- */
+const BONES=[[5,7],[7,9],[6,8],[8,10],[5,6],[5,11],[6,12],[11,12],[11,13],[13,15],[12,14],[14,16],[0,5],[0,6]];
+function draw(force){
+  if(!C)return;const t=T(),f=Math.min(Math.floor(vid.currentTime*FPS+1e-3),Math.round((C.end-C.start)*FPS)-1);
+  $("tc").textContent=fmt(t);$("time").textContent=`${fmt(t)} / ${fmt(C.end)}`;movePh();tourTick();
+  if(f===lastF&&!force)return;lastF=f;dash(t,f);
+  const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==Math.round(W*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const s=W/1280;
+  if(opt.box&&C.others){const fk=f-(f%2),ob=C.others[fk]||C.others[fk-2];if(ob){ctx.strokeStyle=css("--other");ctx.lineWidth=1.2;ctx.setLineDash([4,3]);ob.forEach(([x1,y1,x2,y2])=>ctx.strokeRect(x1*s,y1*s,(x2-x1)*s,(y2-y1)*s));ctx.setLineDash([])}}
+  for(const p in C.people){if(!C.people[p].track)continue;const b=boxAt(p,f);if(!b)continue;const col=css(pcol(p));
+    if(opt.pose){const fk=f-(f%2),kp=C.pose[p][fk]||C.pose[p][fk-2];if(kp){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.globalAlpha=.9;
+      BONES.forEach(([a,c])=>{if(kp[a*3+2]>5&&kp[c*3+2]>5){ctx.beginPath();ctx.moveTo(kp[a*3]*s,kp[a*3+1]*s);ctx.lineTo(kp[c*3]*s,kp[c*3+1]*s);ctx.stroke()}});
+      ctx.fillStyle="#fff";for(let k=0;k<17;k++)if(kp[k*3+2]>5){ctx.beginPath();ctx.arc(kp[k*3]*s,kp[k*3+1]*s,2.5,0,7);ctx.fill()}ctx.globalAlpha=1}}
+    if(opt.box){const[x1,y1,x2,y2]=b;ctx.lineWidth=2;ctx.strokeStyle=col;ctx.strokeRect(x1*s,y1*s,(x2-x1)*s,(y2-y1)*s);
+      const ct=cueTxt(cueAt(p,f)),lab=`${p}  ${C.people[p].role}${ct?"  · "+ct.toLowerCase():""}`;
+      ctx.font=`500 ${Math.max(10,12*Math.min(1.15,s*1.1))}px "IBM Plex Mono",monospace`;const tw=ctx.measureText(lab).width+10;
+      let lx=Math.min(Math.max(0,x1*s),W-tw),ly=y1*s-18;if(ly<0)ly=y1*s;ctx.fillStyle=col;ctx.fillRect(lx,ly,tw,18);ctx.fillStyle="#fff";ctx.fillText(lab,lx+5,ly+13)}}
+  if(opt.strip){const g=C.segments[segAt(t)],bh=Math.max(22,26*s);ctx.fillStyle="rgba(14,15,16,.74)";ctx.fillRect(0,H-bh,W,bh);ctx.fillStyle=css("--r"+g.risk);ctx.fillRect(0,H-bh,6,bh);
+    ctx.font=`500 ${Math.max(10.5,12.5*Math.min(1.15,s*1.1))}px "IBM Plex Mono",monospace`;ctx.fillStyle="#fff";ctx.fillText(`SCENE ${g.risk} · ${LV[g.risk].toUpperCase()}   ${W>540?g.label:""}`,16,H-bh/2+4.5)}
+}
+
+/* ---------- case loading ---------- */
+function open(id){
+  const c=data[id];if(!c)return;if(CID===id)return;C=c;CID=id;lastSeg=-1;lastEv=-2;lastF=-1;trk={};
+  for(const p in c.tracks)trk[p]=new Map(c.tracks[p].map(([f,...b])=>[f,b]));
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.id===id));
+  $("cTitle").textContent=`${c.clip} · ${c.title}`;$("cPurpose").textContent=c.purpose;
+  const rs=c.segments.map(g=>g.risk),rl=Math.min(...rs),rh=Math.max(...rs);
+  $("cFacts").innerHTML=[["Excerpt shown",`${fmt(c.start).slice(1)}–${fmt(c.end).slice(1)}`],["Sheet window",c.sheet.range],["Type",c.type],["Location",c.location],["Scene score",rl===rh?`${rl} throughout`:`${rl} to ${rh}`]].map(([a,b])=>`<div>${a}<b>${esc(b)}</b></div>`).join("");
+  vid.poster="po_"+c.video.replace(".mp4",".jpg");vid.src=c.video;vid.currentTime=0;vid.playbackRate=+document.querySelector("[data-rate][aria-pressed=true]").dataset.rate;
+  $("speech").innerHTML=(c.sheet.outside?`<p style="color:var(--ink3)">The sheet codes this clip at ${c.sheet.range}, outside the segment shown. Its lines are listed for reference.</p>`:"")+c.sheet.speech.map(s=>`<p><b>${s.p}</b> ${esc(s.text)}<span>${esc(s.tone)} · sheet range ${c.sheet.range}</span></p>`).join("");
+  $("log").innerHTML=c.events.map((e,i)=>`<li data-i="${i}"><span class="mono">${fmt(e.t).slice(1)}</span><span>${esc(e.text)}</span></li>`).join("");
+  $("log").querySelectorAll("li").forEach(li=>li.addEventListener("click",()=>{stopTour();seek(C.events[+li.dataset.i].t)}));
+  if(c.cues){$("cuesTitle").textContent="Four cues that did not raise the assessment";$("cuesIntro").textContent="Each of these could be flagged by a simple movement detector. Read with the rest of the scene, none moved the score above 1. Select one to see it.";
+    $("cues").innerHTML=c.cues.map(q=>`<button class="cue" data-t="${q.t}"><span class="t mono">${fmt(q.t).slice(1)}</span><h3>${esc(q.cue)}</h3><p><b>Seen:</b> ${esc(q.seen)}</p><p><b>Read:</b> ${esc(q.read)}</p><span class="v"><i style="background:var(--r1)"></i>Score stays 1</span></button>`).join("")}
+  else{const low=rh<=2,list=low?c.segments:c.segments.filter(g=>g.risk>=Math.max(3,rh-1));
+    $("cuesTitle").textContent=low?"Why the score stayed low":"What drove the score up";
+    $("cuesIntro").textContent=low?"Each stretch with the evidence behind its score. Pointing and directing are read in context: here they coordinate, they do not accuse.":"The stretches that scored highest, with the evidence behind each. Offsetting signals, such as open hands or no resistance, are listed too.";
+    $("cues").innerHTML=list.map(g=>`<button class="cue" data-t="${g.s+0.05}"><span class="t mono">${fmt(g.s).slice(1)}–${fmt(g.e).slice(1)}</span><h3>${esc(g.label)}</h3><p>${g.why.map(esc).join(". ")}.</p><span class="v"><i style="background:var(--r${g.risk})"></i>Scene ${g.risk} · ${LV[g.risk]}</span></button>`).join("")}
+  document.querySelectorAll(".cue").forEach(b=>b.addEventListener("click",()=>{stopTour();seek(+b.dataset.t);$("viewer").scrollIntoView({behavior:"smooth"})}));
+  $("attrBand").hidden=!c.attribution;
+  if(c.attribution)document.querySelector("#attrTable tbody").innerHTML=c.attribution.map(a=>`<tr><td>${esc(a.p)}</td><td>${esc(a.who)}</td><td>${esc(a.said)}</td><td class="${a.status==="Matched"?"st-ok":"st-no"}">${esc(a.status)}</td><td>${esc(a.why)}</td></tr>`).join("");
+  document.querySelector("#sheetTable tbody").innerHTML=Object.entries(c.sheet.rows).map(([p,r])=>`<tr><td>${p}${c.people[p]?" · "+esc(c.people[p].role):""}</td><td class="mono">${c.sheet.range}</td><td>${esc(r.activity)}</td><td>${esc(r.gesture)}</td><td>${esc(r.face)}</td><td>${esc(r.voice)}</td><td>${c.sheet.risk[p]??"–"}</td><td>${c.sheet.outside?"not comparable":(rl===rh?rl:rl+"–"+rh)}</td></tr>`).join("");
+  $("sheetNotes").innerHTML=(NOTES[id]||[]).map(([a,b])=>`<p><b>${esc(a)}</b> ${esc(b)}</p>`).join("");
+  drawLanes();draw(true);syncPlay();
+}
+function route(){const id=location.hash.slice(1);open(data[id]?id:"calm")}
+
+/* ---------- guided walkthrough ---------- */
+const dur=s=>s.hold!=null?s.hold:(s.to-s.from)/s.rate;
+const TOTAL=TOUR.reduce((a,s)=>a+dur(s),0);$("tourLen").textContent=`${Math.round(TOTAL/60*2)/2} min`;
+let tour=null;
+function startTour(i=0){tour={i,timer:null,paused:false,t0:0};$("narr").hidden=false;runStep();$("viewer").scrollIntoView({behavior:"smooth"})}
+function stopTour(){if(!tour)return;clearTimeout(tour.timer);tour=null;$("narr").hidden=true;vid.pause();vid.playbackRate=1;document.querySelectorAll("[data-rate]").forEach(o=>o.setAttribute("aria-pressed",o.dataset.rate==="1"))}
+function runStep(){
+  if(!tour)return;const s=TOUR[tour.i];if(!s){stopTour();return}
+  clearTimeout(tour.timer);if(location.hash.slice(1)!==s.c)history.replaceState(null,"","#"+s.c);open(s.c);
+  $("nCh").textContent=`${s.ch} · step ${tour.i+1} of ${TOUR.length}`;$("nTx").textContent=s.say;$("nPause").textContent="Pause";tour.paused=false;tour.t0=performance.now();
+  const go=()=>{if(!tour||TOUR[tour.i]!==s)return;
+    if(s.hold!=null){vid.pause();seek(s.at);tour.timer=setTimeout(next,s.hold*1000)}
+    else{seek(s.from);vid.playbackRate=s.rate;document.querySelectorAll("[data-rate]").forEach(o=>o.setAttribute("aria-pressed",+o.dataset.rate===s.rate));const p=vid.play();if(p&&p.catch)p.catch(()=>{})}};
+  tour.ready=false;
+  if(vid.readyState>=1)go();else vid.addEventListener("loadedmetadata",go,{once:true});
+  prog();
+}
+function next(){if(!tour)return;tour.i++;runStep()}
+function tourTick(){if(!tour||tour.paused)return;const s=TOUR[tour.i];if(s&&s.hold==null&&T()>=s.to-0.02&&C===data[s.c])next();prog()}
+function prog(){if(!tour)return;let done=0;for(let k=0;k<tour.i;k++)done+=dur(TOUR[k]);const s=TOUR[tour.i];if(s)done+=Math.min(dur(s),s.hold!=null?(performance.now()-tour.t0)/1000:Math.max(0,T()-s.from)/s.rate);$("nProg").style.width=(done/TOTAL*100)+"%"}
+$("tourGo").addEventListener("click",()=>startTour(0));
+$("nExit").addEventListener("click",stopTour);$("nNext").addEventListener("click",next);
+$("nPause").addEventListener("click",()=>{if(!tour)return;if(!tour.paused){tour.paused=true;clearTimeout(tour.timer);vid.pause();$("nPause").textContent="Resume"}else runStep()});
+setInterval(()=>{if(tour&&!tour.paused&&TOUR[tour.i]&&TOUR[tour.i].hold!=null)prog()},250);
+
+/* ---------- playback ---------- */
+function syncPlay(){const p=!vid.paused;$("pi").setAttribute("d",p?"M0 0h4v12H0zM7 0h4v12H7z":"M0 0l11 6L0 12z");$("pt").textContent=p?"Pause":"Play";$("big").hidden=p||vid.currentTime>.05||!!tour}
+const toggle=()=>{if(tour){$("nPause").click();return}vid.paused?vid.play():vid.pause()};
+$("play").addEventListener("click",toggle);$("stage").addEventListener("click",toggle);
+$("back").addEventListener("click",()=>{stopTour();seek(T()-1)});$("fwd").addEventListener("click",()=>{stopTour();seek(T()+1)});
+document.querySelectorAll("[data-rate]").forEach(b=>b.addEventListener("click",()=>{vid.playbackRate=+b.dataset.rate;document.querySelectorAll("[data-rate]").forEach(o=>o.setAttribute("aria-pressed",o===b))}));
+[["oBox","box"],["oPose","pose"],["oStrip","strip"]].forEach(([i,k])=>$(i).addEventListener("change",e=>{opt[k]=e.target.checked;draw(true)}));
+document.addEventListener("keydown",e=>{if(e.target.closest("input,button")||!C)return;if(e.code==="Space"){e.preventDefault();toggle()}
+  if(e.code==="ArrowLeft"){stopTour();seek(T()-(e.shiftKey?1:1/FPS))}if(e.code==="ArrowRight"){stopTour();seek(T()+(e.shiftKey?1:1/FPS))}});
+["play","pause","ended"].forEach(ev=>vid.addEventListener(ev,syncPlay));vid.addEventListener("seeked",()=>{draw(true);syncPlay()});vid.addEventListener("loadeddata",()=>draw(true));
+vid.addEventListener("ended",()=>{if(tour&&TOUR[tour.i]&&TOUR[tour.i].hold==null)next()});
+if("requestVideoFrameCallback" in HTMLVideoElement.prototype){const onF=()=>{draw(false);vid.requestVideoFrameCallback(onF)};vid.requestVideoFrameCallback(onF)}
+vid.addEventListener("timeupdate",()=>draw(false));
+const ro=new ResizeObserver(()=>{drawLanes();draw(true)});ro.observe(lane);
+const redraw=()=>{drawLanes();draw(true)};matchMedia("(prefers-color-scheme: dark)").addEventListener("change",redraw);
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+Promise.all(CASES.map(c=>fetch(c.file).then(r=>r.json()).then(d=>{data[c.id]=d}))).then(()=>{drawStrips();route()}).catch(()=>{$("cTitle").textContent="The case data could not be loaded."});
+addEventListener("hashchange",()=>{if(!tour)route()});
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+}
+</script>
+</body></html>
