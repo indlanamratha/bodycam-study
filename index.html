@@ -183,7 +183,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
     <div class="st"><div class="n">01</div><h3>Prepare footage</h3><p>Each selected excerpt is cut, the video-player interface is cropped out, and the clip is normalised to 1280×720 at 30 frames per second.</p><em>FFmpeg</em></div>
     <div class="st"><div class="n">02</div><h3>Detect people and estimate pose</h3><p>Every person in the frame is detected and 17 body keypoints are estimated: eyes, ears, shoulders, elbows, wrists, hips, knees and ankles.</p><em>YOLOv8 Pose</em></div>
     <div class="st"><div class="n">03</div><h3>Track identities</h3><p>Detections are linked across frames so each person keeps one identity through the clip. Each tracked person is labelled as an officer or a civilian.</p><em>ByteTrack</em></div>
-    <div class="st"><div class="n">04</div><h3>Read facial expressions</h3><p>The face is located from the eye, ear and nose keypoints and classified into eight expressions. An expression is reported only when the model is at least 45% confident; otherwise it is shown as unclear or not visible.</p><em>HSEmotion (EfficientNet-B0)</em></div>
+    <div class="st"><div class="n">04</div><h3>Read facial expressions</h3><p>The face is located from the eye, ear and nose keypoints and classified into eight expressions. The expression and the model’s confidence are shown whenever a face is visible; a face that is turned away, covered or too small is marked not visible.</p><em>HSEmotion (EfficientNet-B0)</em></div>
     <div class="st"><div class="n">05</div><h3>Recognise gestures and movement</h3><p>Rules on the keypoints recognise raised hands, an extended arm, a hand near the head and a hand in contact with another person. Body speed, with camera motion removed, gives standing, walking or running; torso angle gives lying and falling.</p><em>Keypoint rules · optical flow</em></div>
     <div class="st"><div class="n">06</div><h3>Assess the scene</h3><p>Each signal maps to a level on the 0–5 scale. For every one-second window, the scene assessment is the highest level observed, and the signals behind it are listed as reasons.</p><em>Escalation scale</em></div>
   </div>
@@ -223,7 +223,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
   <h2>Reading the scores</h2>
   <ul class="plain">
     <li>The assessment describes the scene, not an individual.</li>
-    <li>A facial expression counts only when the model is at least 45% confident, and never raises the scene above 3 on its own.</li>
+    <li>A facial expression counts towards the scene assessment only when the model is at least 45% confident, and never raises the scene above 3 on its own.</li>
     <li>Level 5 means a firearm aimed at a person at close range. Weapon detection is not yet automated, so these moments are annotated from the footage and marked “annotated” in the reasons.</li>
     <li>The level for each signal is a working definition, subject to the research team's review.</li>
   </ul>
