@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pose &amp; Expression Pipeline Report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: contents rail + one column; each finding is a chart with one or two sentences.
+   Colors: teal = this pipeline, slate = Gemini 3.8 Flash, ochre = Gemini 4 Hydrogen, hollow ring = human label.
+   Escalation levels 0-5 use one sequential scale. */
+:root {
+  --bg: #f3f3f0; --paper: #fcfcfa; --ink: #191c1f; --muted: #5c636a; --rule: #d9dbd5; --rule-strong: #b3b8b0;
+  --tint: #e7e9e4; --code-bg: #eaece6;
+  --ours: #0f7a73; --flash: #34618f; --hydro: #b5691b;
+  --l0: #eef0ea; --l1: #dfe7de; --l2: #f1dfa6; --l3: #eeb86b; --l4: #dd7a43; --l5: #b8392b;
+  --c-none: #c9cec5; --c-body: #0f7a73; --c-face: #7a5aa6; --c-crowd: #8a9aa8; --c-hold: #c7a463; --c-fire: #b8392b;
+  --display: "Inter", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #131619; --paper: #1a1e22; --ink: #e6e9e5; --muted: #9aa2a8; --rule: #2e3439; --rule-strong: #4a5158;
+    --tint: #23282d; --code-bg: #20252a; --ours: #4cc2b8; --flash: #86acd5; --hydro: #e2a264;
+    --l0: #23282d; --l1: #2c3a30; --l2: #6b5a22; --l3: #8f5f22; --l4: #a24a22; --l5: #c4483a;
+    --c-none: #444b52; --c-body: #4cc2b8; --c-face: #a88bd4; --c-crowd: #7d8d9b; --c-hold: #c7a463; --c-fire: #d65a4a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #131619; --paper: #1a1e22; --ink: #e6e9e5; --muted: #9aa2a8; --rule: #2e3439; --rule-strong: #4a5158;
+  --tint: #23282d; --code-bg: #20252a; --ours: #4cc2b8; --flash: #86acd5; --hydro: #e2a264;
+  --l0: #23282d; --l1: #2c3a30; --l2: #6b5a22; --l3: #8f5f22; --l4: #a24a22; --l5: #c4483a;
+  --c-none: #444b52; --c-body: #4cc2b8; --c-face: #a88bd4; --c-crowd: #7d8d9b; --c-hold: #c7a463; --c-fire: #d65a4a;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ours); outline-offset: 2px; }
+[id] { scroll-margin-top: 24px; }
+
+.page { max-width: 1160px; margin: 0 auto; padding-block: 44px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+@media (min-width: 1060px) { .page { grid-template-columns: 210px minmax(0, 1fr); gap: 64px; } }
+nav.toc { display: none; }
+@media (min-width: 1060px) { nav.toc { display: block; position: sticky; top: 32px; align-self: start; font-size: 0.86rem; } }
+.toc p { font: 500 0.7rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px; }
+.toc ol { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 1px; }
+.toc a { display: grid; grid-template-columns: 24px 1fr; text-decoration: none; color: var(--muted); padding: 3px 0; }
+.toc a:hover { color: var(--ink); }
+.toc a span { font: 400 0.76rem/1.7 var(--mono); }
+main { min-width: 0; max-width: 820px; }
+
+header.top { display: grid; gap: 16px; padding-bottom: 8px; }
+.tag { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 400 0.78rem/1.4 var(--mono); color: var(--muted); }
+.tag b { font-weight: 500; color: var(--ink); }
+h1 { font: 800 clamp(2rem, 5vw, 3rem)/1.06 var(--display); letter-spacing: -0.025em; margin: 0; text-wrap: balance; max-width: 22ch; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 62ch; margin: 0; text-wrap: pretty; }
+.models { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.92rem; }
+.part { font: 500 0.72rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  border-top: 2px solid var(--ink); padding-top: 12px; margin-top: 48px; }
+section { display: grid; gap: 16px; padding-block: 36px 4px; border-top: 1px solid var(--rule); }
+.part + section { border-top: 0; padding-top: 20px; }
+h2 { font: 700 1.55rem/1.18 var(--display); letter-spacing: -0.015em; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+h2 .n { font: 400 0.85rem/1 var(--mono); color: var(--muted); min-width: 1.5em; }
+p { margin: 0; max-width: 66ch; text-wrap: pretty; }
+.muted { color: var(--muted); } .small { font-size: 0.86rem; }
+code, .mono { font-family: var(--mono); font-size: 0.85em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+strong { font-weight: 600; }
+
+.m { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 500; }
+.m::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.models .m { white-space: normal; }
+.m.o { color: var(--ours); } .m.f { color: var(--flash); } .m.h { color: var(--hydro); }
+.ring { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.ring::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink); }
+
+.figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-block: 1px solid var(--rule); margin-top: 28px; }
+.fig { padding: 16px 18px 16px 0; display: grid; gap: 4px; align-content: start; }
+.fig + .fig { padding-left: 18px; border-left: 1px solid var(--rule); }
+.fig b { font: 800 2rem/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fig span { font-size: 0.88rem; color: var(--muted); }
+@media (max-width: 560px) { .fig + .fig { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); } }
+
+.chart { background: var(--paper); border: 1px solid var(--rule); padding: 18px 20px; display: grid; gap: 12px; min-width: 0; }
+.chart-title { font: 600 0.95rem/1.3 var(--body); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; color: var(--muted); align-items: center; }
+.sw { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border-radius: 2px; }
+
+/* per-second strips */
+.strips { display: grid; gap: 14px; }
+.srow { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 14px; align-items: center; }
+.srow .l { font-size: 0.86rem; line-height: 1.3; }
+.srow .l small { display: block; font: 400 0.74rem/1.4 var(--mono); color: var(--muted); }
+.cells { display: flex; gap: 1px; height: 26px; }
+.cells i { flex: 1 1 0; min-width: 0; display: block; }
+.cells-wrap { min-width: 0; }
+.scale-x { position: relative; height: 14px; font: 400 0.66rem/1 var(--mono); color: var(--muted); margin-top: 3px; }
+.scale-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.lvkey { display: flex; gap: 2px; align-items: center; }
+.lvkey i { width: 22px; height: 12px; display: inline-grid; place-items: center; font: 500 0.62rem/1 var(--mono); font-style: normal; color: var(--ink); }
+@media (max-width: 620px) { .srow { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* stacked bars */
+#drivers-rows, #faces-rows { display: grid; gap: 8px; }
+.brow { display: grid; grid-template-columns: 190px minmax(0, 1fr) 64px; gap: 14px; align-items: center; font-size: 0.86rem; }
+.brow .v { font: 400 0.76rem/1.3 var(--mono); text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.stack { display: flex; height: 22px; background: var(--tint); }
+.stack i { display: block; height: 100%; }
+.stack i + i { border-left: 2px solid var(--paper); }
+@media (max-width: 620px) { .brow { grid-template-columns: minmax(0, 1fr) 56px; gap: 2px 10px; } .brow .l { grid-column: 1 / -1; } }
+
+/* comparison table */
+.tbl-wrap { overflow-x: auto; }
+table.cmp { border-collapse: collapse; width: 100%; min-width: 600px; font-size: 0.86rem; }
+.cmp th, .cmp td { padding: 9px 8px; border-bottom: 1px solid var(--rule); text-align: center; vertical-align: middle; }
+.cmp th { font: 500 0.68rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.cmp td:first-child, .cmp th:first-child { text-align: left; }
+.cmp .seg { font: 400 0.78rem/1.3 var(--mono); }
+.cmp .seg small { display: block; font-family: var(--body); color: var(--muted); font-size: 0.74rem; }
+.cmp .grp { border-left: 1px solid var(--rule-strong); }
+.lv { display: inline-grid; place-items: center; width: 26px; height: 26px; font: 500 0.82rem/1 var(--mono); border-radius: 50%; }
+.lv.hu { border: 2px solid var(--ink); }
+.lv.o { background: var(--ours); color: var(--paper); } .lv.f { background: var(--flash); color: var(--paper); } .lv.h { background: var(--hydro); color: var(--paper); }
+.lv.miss { opacity: 0.42; }
+.lv.na { background: transparent; border: 1px dashed var(--rule-strong); color: var(--muted); }
+.star { font: 500 0.7rem var(--mono); color: var(--muted); vertical-align: super; margin-left: 1px; }
+
+.note { border-left: 3px solid var(--hydro); background: var(--paper); padding: 12px 16px; font-size: 0.92rem; max-width: 66ch; }
+
+/* scripts, chips, rules */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips span { font: 400 0.78rem/1 var(--mono); border: 1px solid var(--rule-strong); padding: 6px 9px; background: var(--paper); }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.8rem; }
+.flow .d { font-family: var(--mono); background: var(--paper); border: 1px solid var(--rule-strong); padding: 4px 8px; }
+.flow .s { font-family: var(--mono); background: var(--ink); color: var(--bg); padding: 4px 8px; }
+.flow .a { color: var(--muted); }
+.rules { border-top: 1px solid var(--rule); display: grid; }
+.rule { display: grid; grid-template-columns: 150px minmax(0, 1fr) 40px; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 0.9rem; align-items: baseline; }
+.rule .k { font: 500 0.78rem/1.4 var(--mono); color: var(--muted); }
+.rule .lvl { text-align: right; font: 500 0.85rem var(--mono); }
+.scripts { display: grid; border-top: 1px solid var(--rule); }
+.script { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.script .name { font: 500 0.84rem/1.4 var(--mono); display: grid; gap: 2px; align-content: start; }
+.script .name small { font: 400 0.8rem var(--body); color: var(--muted); }
+.script .io { font: 400 0.76rem/1.5 var(--mono); color: var(--muted); overflow-wrap: anywhere; margin-top: 6px; }
+@media (max-width: 620px) { .script, .rule { grid-template-columns: 1fr; gap: 4px; } .rule .lvl { text-align: left; } }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--paper); }
+.fields > div { padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.fields > div + div { border-left: 1px solid var(--rule); }
+@media (max-width: 520px) { .fields > div + div { border-left: 0; border-top: 1px solid var(--rule); } }
+.fields h3 { font: 500 0.7rem/1.3 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.fields ul { margin: 0; padding-left: 18px; font-size: 0.9rem; display: grid; gap: 3px; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); font-size: 0.84rem; color: var(--muted); display: grid; gap: 6px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <nav class="toc" aria-label="Contents">
+    <p>Results</p>
+    <ol>
+      <li><a href="#timeline"><span>1</span>Second by second</a></li>
+      <li><a href="#drivers"><span>2</span>What sets the level</a></li>
+      <li><a href="#faces"><span>3</span>Readable faces</a></li>
+      <li><a href="#firstlook"><span>4</span>First look vs. human</a></li>
+      <li><a href="#speed"><span>5</span>Speed and privacy</a></li>
+    </ol>
+    <p>How it was done</p>
+    <ol>
+      <li><a href="#models"><span>6</span>Models and settings</a></li>
+      <li><a href="#rules"><span>7</span>Scoring rules</a></li>
+      <li><a href="#scripts"><span>8</span>Python scripts</a></li>
+      <li><a href="#plan"><span>9</span>Comparison plan</a></li>
+      <li><a href="#limits"><span>10</span>Limits and next steps</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="top">
+      <div class="tag"><span>UMass Boston · <b>Smart Body-Camera project</b></span><span>Demo set · <b>5 clips, 130 s</b></span><span>Pipeline <b>v1</b></span><span><b>2026-12-17</b></span><span><a href="index.html">← Interactive demonstration</a></span></div>
+      <h1>Escalation scoring from pose tracking and facial expressions</h1>
+      <p class="lede">Open computer-vision models detect and track each person, estimate their body pose and read their facial expressions. Fixed rules turn these signals into a 0–5 escalation level for every second of footage. This report covers the five demonstration clips and prepares the comparison with the Gemini results on the shared test set.</p>
+      <div class="models"><span class="m o">This pipeline (YOLOv8 Pose + ByteTrack + HSEmotion)</span><span class="m f">Gemini 3.8 Flash</span><span class="m h">Gemini 4 Hydrogen</span><span class="ring">Human annotator</span></div>
+      <div class="figs">
+        <div class="fig"><b>130</b><span>seconds scored, one level per second, across 5 clips</span></div>
+        <div class="fig"><b>39%</b><span>of person-seconds with a readable face and an expression</span></div>
+        <div class="fig"><b>2.3</b><span>frames per second for pose + tracking on a 2-core CPU, no GPU</span></div>
+        <div class="fig"><b>0</b><span>uploads: the footage never leaves the machine</span></div>
+      </div>
+    </header>
+
+    <div class="part">Results</div>
+
+    <section id="timeline" aria-labelledby="h-timeline">
+      <h2 id="h-timeline"><span class="n">1</span>The level changes within a clip, not only between clips</h2>
+      <div class="chart" role="img" aria-label="Escalation level for every second of the five clips">
+        <p class="chart-title">Scene escalation level, one cell per second</p>
+        <div class="legend"><span class="lvkey" id="lvkey"></span><span>0 = none · 5 = very high</span></div>
+        <div class="strips" id="strips"></div>
+      </div>
+      <p>The traffic stop stays at level 1 throughout. The hall struggle and the handcuffing clip rise to 4 for a few seconds and fall back, and the arrest reaches 5 while a firearm is aimed at close range. A single label per clip, as in the human annotation, cannot show when the risk rises; the per-second level can.</p>
+    </section>
+
+    <section id="drivers" aria-labelledby="h-drivers">
+      <h2 id="h-drivers"><span class="n">2</span>What sets the level each second</h2>
+      <div class="chart" role="img" aria-label="Share of seconds in each clip by the signal that set the level">
+        <p class="chart-title">Seconds per clip, by the signal that set the level</p>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--c-none)"></span>No escalation cue</span>
+          <span><span class="sw" style="background:var(--c-body)"></span>Body movement or gesture</span>
+          <span><span class="sw" style="background:var(--c-face)"></span>Facial expression</span>
+          <span><span class="sw" style="background:var(--c-crowd)"></span>Five or more people in view</span>
+          <span><span class="sw" style="background:var(--c-hold)"></span>Held from the previous second</span>
+          <span><span class="sw" style="background:var(--c-fire)"></span>Firearm aimed (annotated)</span>
+        </div>
+        <div id="drivers-rows"></div>
+      </div>
+      <p>Most seconds carry no escalation cue. Body movement and contact between people set the level in the struggle and handcuffing clips. In the arrest, 21 of 32 seconds are at level 5 because of a firearm aimed at close range. <strong>That moment is annotated by hand</strong>: the pipeline has no weapon detector yet, and without the annotation the clip peaks at level 4.</p>
+    </section>
+
+    <section id="faces" aria-labelledby="h-faces">
+      <h2 id="h-faces"><span class="n">3</span>A face is readable in about four of ten person-seconds</h2>
+      <div class="chart" role="img" aria-label="Person-seconds per clip by face readability">
+        <p class="chart-title">Person-seconds per clip, by what the expression model could read</p>
+        <div class="legend">
+          <span><span class="sw" style="background:var(--c-face)"></span>Expression read</span>
+          <span><span class="sw" style="background:var(--c-crowd)"></span>Turned away</span>
+          <span><span class="sw" style="background:var(--c-none)"></span>Not visible or too small</span>
+          <span><span class="sw" style="background:var(--c-hold)"></span>Blurred, partly out of frame or unclear</span>
+        </div>
+        <div id="faces-rows"></div>
+      </div>
+      <p>Body-camera footage rarely shows a face head-on: people turn away, faces are blurred by the releasing agency, and the camera wearer's own face is never in view. The pipeline checks for each of these before reading an expression, and reports the reason instead of guessing. An expression is shown from 30% model confidence and counts toward the level only from 45%.</p>
+    </section>
+
+    <section id="firstlook" aria-labelledby="h-firstlook">
+      <h2 id="h-firstlook"><span class="n">4</span>First look against the human labels and Gemini</h2>
+      <p>Four of the demonstration clips overlap segments of the shared test set. Two match a test segment exactly; two cover only part of one. The pipeline's per-second levels are reduced to one value per segment: the highest level reached.</p>
+      <div class="chart">
+        <p class="chart-title">Escalation levels per segment</p>
+        <div class="legend"><span class="ring">Human</span><span class="m o">This pipeline</span><span class="m f">Flash</span><span class="m h">Hydrogen</span><span>Faded = differs from the human</span></div>
+        <div class="tbl-wrap"><table class="cmp" id="cmp"></table></div>
+      </div>
+      <p>On the two segments that match exactly, the pipeline's overall level equals the human label in both, where both Gemini models are one or two levels lower. Body and gesture levels are within one level of the human in every case. Facial escalation is the weakest signal, which agrees with Gemini's results on the full test set (0–7% exact).</p>
+      <p class="note"><strong>Not an accuracy result.</strong> Two segments, plus two partial ones, cannot show that one method is better. The rule "highest level in the segment" was chosen for this table and has not been tested on any other data. The arrest's level 5 comes from the annotated firearm; the pipeline alone reaches 4. The full comparison on all 32 test segments is planned in section 9.</p>
+    </section>
+
+    <section id="speed" aria-labelledby="h-speed">
+      <h2 id="h-speed"><span class="n">5</span>Speed, cost and privacy</h2>
+      <div class="fields">
+        <div><h3>Measured speed</h3><ul><li>Pose + tracking: <b>2.3 frames/s</b> (8-s clip, 239 frames at 1280×720, in 104 s)</li><li>Expression model: <b>14 ms</b> per face</li><li>Hardware: 2-core CPU, no GPU</li></ul></div>
+        <div><h3>Cost and limits</h3><ul><li>No API key, no daily quota</li><li>No request rejected for server load</li><li>Same input gives the same output every run</li></ul></div>
+        <div><h3>Privacy</h3><ul><li>Runs on the researcher's own machine</li><li>Footage is not uploaded to any service</li><li>Fits the project rule that videos are not distributed</li></ul></div>
+      </div>
+      <p>At 2.3 frames per second, the 18 minutes of test footage would take about four hours on this CPU. A GPU is expected to be much faster, but this has not been measured here. For comparison, the Gemini runs needed about ten days on the free tier, because of the daily quota and overloaded servers.</p>
+    </section>
+
+    <div class="part">How it was done</div>
+
+    <section id="models" aria-labelledby="h-models">
+      <h2 id="h-models"><span class="n">6</span>Models and settings</h2>
+      <div class="flow" aria-label="Pipeline order">
+        <span class="d">video</span><span class="a">→</span><span class="s">YOLOv8m-pose</span><span class="a">→</span>
+        <span class="d">17 keypoints per person</span><span class="a">→</span><span class="s">ByteTrack</span><span class="a">→</span>
+        <span class="d">tracks</span><span class="a">→</span><span class="s">HSEmotion</span><span class="a">→</span>
+        <span class="d">expressions</span><span class="a">→</span><span class="s">rules</span><span class="a">→</span><span class="d">level per second</span>
+      </div>
+      <div class="chips"><span>YOLOv8m-pose (Ultralytics 8.4)</span><span>ByteTrack tracker</span><span>HSEmotion enet_b0_8, 8 expressions</span><span>1-second windows</span><span>expression every 2nd frame</span><span>show ≥ 30% · score ≥ 45%</span><span>camera-motion compensation</span><span>no audio used</span></div>
+      <p>Each person is detected and tracked across frames, with 17 body keypoints per frame. The face is cropped from the head keypoints and passed to the expression model. Movement speed is measured after removing the camera's own motion (phase correlation between frames), so a running officer's camera does not make everyone look as if they were running. Officer and civilian labels were checked against the footage when each clip was set up.</p>
+    </section>
+
+    <section id="rules" aria-labelledby="h-rules">
+      <h2 id="h-rules"><span class="n">7</span>Scoring rules</h2>
+      <p>Each second takes the highest level from body movement, gesture and facial expression (expressions count at most 3), with a crowd level of 2 when five or more people are in view. A level of 4 or more eases down one step per second rather than dropping at once.</p>
+      <div class="rules">
+        <div class="rule"><span class="k">Body movement</span><span>Standing, still or walking</span><span class="lvl">1</span></div>
+        <div class="rule"><span class="k"></span><span>Running (over 2.8 body heights per second), or lying on the ground</span><span class="lvl">3</span></div>
+        <div class="rule"><span class="k"></span><span>Falling to the ground</span><span class="lvl">4</span></div>
+        <div class="rule"><span class="k">Gesture</span><span>Open posture, arms down</span><span class="lvl">0</span></div>
+        <div class="rule"><span class="k"></span><span>Hand raised, or hand near the head</span><span class="lvl">1</span></div>
+        <div class="rule"><span class="k"></span><span>Arm extended</span><span class="lvl">2</span></div>
+        <div class="rule"><span class="k"></span><span>Both hands raised</span><span class="lvl">3</span></div>
+        <div class="rule"><span class="k"></span><span>Hand in contact with another person (wrist within 0.09 body heights)</span><span class="lvl">4</span></div>
+        <div class="rule"><span class="k">Facial expression</span><span>Neutral or happy</span><span class="lvl">1</span></div>
+        <div class="rule"><span class="k"></span><span>Surprised, sad or contempt</span><span class="lvl">2</span></div>
+        <div class="rule"><span class="k"></span><span>Fearful, disgust or angry</span><span class="lvl">3</span></div>
+        <div class="rule"><span class="k">Scene</span><span>Five or more people in view</span><span class="lvl">2</span></div>
+        <div class="rule"><span class="k">Weapon</span><span>Firearm aimed at a person at close range (annotated by hand)</span><span class="lvl">5</span></div>
+      </div>
+      <p class="small muted">A calm second scores 1, not 0, because standing or walking is level 1. This matches the human annotator's habit of rating calm scenes 1, which Dr. Zhu's report identified as a source of disagreement for Gemini.</p>
+    </section>
+
+    <section id="scripts" aria-labelledby="h-scripts">
+      <h2 id="h-scripts"><span class="n">8</span>Python scripts</h2>
+      <div class="scripts">
+        <div class="script"><div class="name">auto.py<small>Signals and levels</small></div><div><p>Reads expressions with HSEmotion, checks whether each face is readable, applies the gesture and movement rules, and writes one level per second with the reasons behind it.</p><div class="io">tracks + keypoints + clip.mp4 → site/&lt;clip&gt;.json</div></div></div>
+        <div class="script"><div class="name">convert_manual.py<small>Identities</small></div><div><p>Builds each clip's people from the tracks: the officer and civilian labels checked against the footage, and the camera wearer.</p></div></div>
+        <div class="script"><div class="name">track_auto.py · filter_people.py · stitch2.py<small>Automatic tracking (experimental)</small></div><div><p>A fully automatic path: runs YOLOv8 Pose with ByteTrack, removes short or tiny detections and joins track pieces of the same person after occlusions.</p><div class="io">clip.mp4 → raw/&lt;clip&gt;_tracks.json</div></div></div>
+        <div class="script"><div class="name">roles.py · check_roles.py<small>Automatic roles (experimental)</small></div><div><p>Assigns officer or civilian from clothing colour. Correct for 14 of 16 tracks, so not yet used.</p></div></div>
+      </div>
+    </section>
+
+    <section id="plan" aria-labelledby="h-plan">
+      <h2 id="h-plan"><span class="n">9</span>Plan for the comparison on the 32 test segments</h2>
+      <p>The comparison will use Dr. Zhu's own scripts: <code>cut_segments.py</code> to cut the same segments, his ground truth and label rules (<code>labels.py</code>), and <code>score_results.py</code> and <code>final_metrics.py</code> to score the answers, so the numbers are directly comparable with the Gemini results.</p>
+      <div class="fields">
+        <div><h3>Can be compared</h3><ul><li>Overall risk level</li><li>Gesture escalation level</li><li>Facial escalation level</li><li>Activity (standing, walking, running, lying down, falling; grabbing from contact)</li><li>Sudden movement</li><li>Gesture (open posture or not)</li><li>Faces visible</li></ul></div>
+        <div><h3>Not covered by these models</h3><ul><li>Weapon (no weapon detector yet)</li><li>Voice escalation (no audio model)</li><li>Location and incident type</li></ul></div>
+        <div><h3>Status</h3><ul><li>Scripts, ground truth and all Gemini answers received</li><li><b>Waiting for the 32 test video segments</b> (not distributed with the code)</li><li>Rules for turning per-second levels into segment fields to be fixed on the 7 development segments first</li></ul></div>
+      </div>
+    </section>
+
+    <section id="limits" aria-labelledby="h-limits">
+      <h2 id="h-limits"><span class="n">10</span>Limits and next steps</h2>
+      <p>The results so far come from five short clips chosen for the demonstration, and accuracy against human labels has not yet been measured. Identities are checked by hand; the automatic officer/civilian labels are not reliable enough yet. The firearm moment is annotated, not detected. The demonstration copies have no audio, so voice is not analysed.</p>
+      <p>Next: obtain the test segments; fix the segment-level rules on the 7 development segments; run the pipeline on all 32 test segments and score it with Dr. Zhu's scripts; then test whether combining both methods (Gemini's scene understanding with the pipeline's per-second body and face signals) improves on either one alone.</p>
+    </section>
+
+    <footer>
+      <p>Prepared by Namratha Indla, Student Researcher, AI Video Analytics, College of Management, UMass Boston. Project team: Dr. Yuchen Wang (UMass Boston), Dr. Siying Guo and Dr. Yi Zhu (Wayne State University).</p>
+      <p>Interactive demonstration: <a href="https://indlanamratha.github.io/bodycam-study/">indlanamratha.github.io/bodycam-study</a>. Gemini and human-label figures: Dr. Zhu's results report of 2026-11-30 and <code>results/api/v2/</code>.</p>
+      <p>No video frames are shown in this report because the footage shows real people.</p>
+    </footer>
+  </main>
+</div>
+<script>
+const DATA = {"strips": [{"id": "clip00027", "name": "Traffic stop", "start": 5.0, "levels": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "people": 2}, {"id": "clip00010", "name": "Arrest behind a house", "start": 33.0, "levels": [1, 1, 3, 1, 1, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 3, 1, 5, 5, 5, 5, 5, 4, 3, 5, 5, 5, 5], "people": 2}, {"id": "clip00012", "name": "Struggle in a public hall", "start": 20.0, "levels": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 4, 3, 1, 2, 4, 3, 1, 1, 1, 4, 3, 2, 2, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "people": 5}, {"id": "clip00034", "name": "Handcuffing, several officers", "start": 46.0, "levels": [2, 1, 1, 2, 2, 2, 2, 4, 3, 4, 4, 4, 3, 1, 1, 1, 2, 2, 2, 2, 1], "people": 2}, {"id": "clip00017", "name": "Directions in a store", "start": 20.0, "levels": [1, 1, 1, 2, 2, 1, 1, 1], "people": 3}], "drivers": [{"id": "clip00027", "none": 19}, {"id": "clip00010", "none": 5, "face": 1, "body": 3, "firearm": 21, "hold": 2}, {"id": "clip00012", "crowd": 16, "none": 27, "body": 4, "hold": 3}, {"id": "clip00034", "crowd": 9, "none": 6, "body": 4, "hold": 2}, {"id": "clip00017", "none": 6, "face": 2}], "faces": [{"id": "clip00027", "expr": 7, "notvis": 10, "other": 4, "away": 7}, {"id": "clip00010", "expr": 18, "notvis": 7, "other": 5}, {"id": "clip00012", "expr": 19, "other": 5, "away": 23, "notvis": 3}, {"id": "clip00034", "away": 8, "other": 2, "expr": 9, "notvis": 6}, {"id": "clip00017", "away": 6, "expr": 5, "notvis": 4}]};
+const $ = id => document.getElementById(id);
+const LV = ["var(--l0)","var(--l1)","var(--l2)","var(--l3)","var(--l4)","var(--l5)"];
+$("lvkey").innerHTML = LV.map((c,i)=>`<i style="background:${c}">${i}</i>`).join("");
+const mmss = s => `${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
+$("strips").innerHTML = DATA.strips.map(c => {
+  const n = c.levels.length, ticks = [0, Math.round(n/2), n];
+  return `<div class="srow"><div class="l">${c.name}<small>${c.id} · ${mmss(c.start)}–${mmss(c.start+n)}</small></div>` +
+    `<div class="cells-wrap"><div class="cells">${c.levels.map((v,i)=>`<i style="background:${LV[v]}" title="${mmss(c.start+i)} · level ${v}"></i>`).join("")}</div>` +
+    `<div class="scale-x">${ticks.map(t=>`<span style="left:${t/n*100}%">${mmss(c.start+t)}</span>`).join("")}</div></div></div>`;
+}).join("");
+const NAMES = Object.fromEntries(DATA.strips.map(s=>[s.id,s.name]));
+function stacked(el, rows, keys, colors, unit) {
+  $(el).innerHTML = rows.map(r => {
+    const tot = keys.reduce((a,k)=>a+(r[k]||0),0);
+    return `<div class="brow"><span class="l">${NAMES[r.id]}</span><div class="stack">` +
+      keys.map((k,i)=>(r[k]||0)?`<i style="width:${r[k]/tot*100}%;background:${colors[i]}" title="${r[k]} ${unit}"></i>`:"").join("") +
+      `</div><span class="v">${tot} ${unit}</span></div>`;
+  }).join("");
+}
+stacked("drivers-rows", DATA.drivers, ["none","body","face","crowd","hold","firearm"],
+  ["var(--c-none)","var(--c-body)","var(--c-face)","var(--c-crowd)","var(--c-hold)","var(--c-fire)"], "s");
+stacked("faces-rows", DATA.faces, ["expr","away","notvis","other"],
+  ["var(--c-face)","var(--c-crowd)","var(--c-none)","var(--c-hold)"], "p·s");
+// [segment, demo clip, covered, human g/f/o, ours g/f/o, hydrogen g/f/o, flash o]
+const CMP = [
+  ["clip00017_s01","Directions in a store","full 8 s",[2,2,2],[1,2,2],[0,1,1],1],
+  ["clip00034_s02","Handcuffing, several officers","full 21 s",[3,3,4],[4,1,4],[3,2,3],2],
+  ["clip00027_s01","Traffic stop","19 of 26 s",[1,1,1],[1,1,1],[0,0,0],1],
+  ["clip00010_s01","Arrest behind a house","32 of 50 s",[5,5,5],[4,3,5],[5,3,5],5]
+];
+const lv = (cls, v, h, star) => v===null ? `<span class="lv na">–</span>` :
+  `<span class="lv ${cls}${cls!=="hu"&&v!==h?" miss":""}">${v}</span>${star?'<span class="star">*</span>':""}`;
+$("cmp").innerHTML = `<thead><tr><th>Segment</th><th class="grp" colspan="3">Body &amp; gesture</th><th class="grp" colspan="3">Facial</th><th class="grp" colspan="4">Overall risk</th></tr>` +
+  `<tr><th></th><th class="grp">Human</th><th>Ours</th><th>Hyd.</th><th class="grp">Human</th><th>Ours</th><th>Hyd.</th><th class="grp">Human</th><th>Ours</th><th>Hyd.</th><th>Flash</th></tr></thead><tbody>` +
+  CMP.map(([s,name,cov,h,o,y,f]) => `<tr><td class="seg">${s}<small>${name} · ${cov}</small></td>` +
+    `<td class="grp">${lv("hu",h[0])}</td><td>${lv("o",o[0],h[0])}</td><td>${lv("h",y[0],h[0])}</td>` +
+    `<td class="grp">${lv("hu",h[1])}</td><td>${lv("o",o[1],h[1])}</td><td>${lv("h",y[1],h[1])}</td>` +
+    `<td class="grp">${lv("hu",h[2])}</td><td>${lv("o",o[2],h[2],s==="clip00010_s01")}</td><td>${lv("h",y[2],h[2])}</td><td>${lv("f",f,h[2])}</td></tr>`).join("") +
+  `</tbody><caption style="caption-side:bottom;text-align:left;padding-top:8px" class="small muted">Ours: highest level in the segment; body &amp; gesture = the higher of the two. Gemini Flash reported here for overall risk only. * Level 5 comes from the annotated firearm; the pipeline alone gives 4.</caption>`;
+</script>
+</body>
+</html>

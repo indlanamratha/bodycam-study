@@ -26,8 +26,9 @@ a{color:var(--accent);text-underline-offset:3px}button{font:inherit;color:inheri
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px}
 .brand{font-weight:600;font-size:15px;letter-spacing:-.01em;text-decoration:none;color:var(--ink)}
 .brand span{color:var(--ink3);font-weight:400}
-.nav{display:flex;gap:4px;overflow-x:auto}
-.nav a{font-size:14px;color:var(--ink2);text-decoration:none;padding:8px 12px;border-radius:999px;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+@media(max-width:760px){.bar .wrap{flex-wrap:wrap;gap:4px;padding-block:10px}.brand{width:100%}.nav{width:100%;margin-left:-12px}.nav a{padding:6px 12px}}
+.nav a{flex-shrink:0;font-size:14px;color:var(--ink2);text-decoration:none;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .nav a:hover{color:var(--ink);background:var(--panel)}.nav a[aria-current=page]{color:var(--ink);background:var(--panel);font-weight:500}
 
 /* hero */
@@ -112,7 +113,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
 <header class="bar"><div class="wrap">
   <a class="brand" href="#home">Smart Body-Camera Analytics <span>· Research</span></a>
   <nav class="nav" aria-label="Sections">
-    <a href="#home" data-v="home">Overview</a><a href="#method" data-v="method">Method</a><a href="#scale" data-v="scale">Assessment scale</a><a href="#limitations" data-v="limitations">Limitations</a><a href="#sources" data-v="sources">Sources</a>
+    <a href="#home" data-v="home">Overview</a><a href="#method" data-v="method">Method</a><a href="#scale" data-v="scale">Assessment scale</a><a href="#limitations" data-v="limitations">Limitations</a><a href="#sources" data-v="sources">Sources</a><a href="report.html">Progress report</a>
   </nav>
 </div></header>
 
@@ -124,7 +125,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
       <p>Computer-vision models detect each person, track them across frames, estimate their body pose and read their facial expressions. Body movement, gestures and expressions are combined automatically into a scene assessment on a 0–5 escalation scale, updated every second of footage.</p>
       <div class="heroact">
         <button class="go" id="tourGo"><svg width="12" height="13" viewBox="0 0 11 12"><path d="M0 0l11 6L0 12z" fill="currentColor"/></svg>Play the guided overview <small id="tourLen">5 min</small></button>
-        <div class="stats"><span><b>5</b> clips</span><span><b>4</b> signal channels</span><span><b>0–5</b> escalation scale</span></div>
+        <div class="stats"><span><b>5</b> clips</span><span><b>3</b> signal channels</span><span><b>0–5</b> escalation scale</span></div>
       </div>
     </section>
 
@@ -146,7 +147,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
         <button class="btn" id="play"><svg width="11" height="12" viewBox="0 0 11 12"><path id="pi" d="M0 0l11 6L0 12z" fill="currentColor"/></svg><span id="pt">Play</span></button>
         <div class="seg"><button class="btn" id="back">−1 s</button><button class="btn" id="fwd">+1 s</button></div>
         <div class="seg" aria-label="Speed"><button class="btn" data-rate=".25">¼×</button><button class="btn" data-rate=".5">½×</button><button class="btn" data-rate="1" aria-pressed="true">1×</button></div>
-        <label class="chk"><input type="checkbox" id="oBox" checked>People</label>
+        <label class="chk" title="Coloured boxes: tracked people. Grey dashed boxes: other people detected in view."><input type="checkbox" id="oBox" checked>People</label>
         <label class="chk"><input type="checkbox" id="oPose" checked>Body pose</label>
         <label class="chk"><input type="checkbox" id="oFace" checked>Expressions</label>
         <label class="chk"><input type="checkbox" id="oStrip" checked>Scene bar</label>
@@ -157,7 +158,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
         <div><div class="lv" id="rl"></div><div class="lab" id="rs"></div><div class="chips" id="why"></div></div>
       </div>
       <div class="lanes">
-        <h3>Signals over time <span>Click or drag to move through the clip · dashed: not observable</span></h3>
+        <h3>Signals over time <span>Click or drag to move through the clip · dashed: not scored (face not readable, or expression below 45% confidence)</span></h3>
         <div id="lane"><svg id="laneSvg" role="img" aria-label="Signal channels, pose cues and scene assessment over time"></svg></div>
         <div class="key" id="key"></div>
       </div>
@@ -182,8 +183,8 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
   <div class="steps">
     <div class="st"><div class="n">01</div><h3>Prepare footage</h3><p>Each selected excerpt is cut, the video-player interface is cropped out, and the clip is normalised to 1280×720 at 30 frames per second.</p><em>FFmpeg</em></div>
     <div class="st"><div class="n">02</div><h3>Detect people and estimate pose</h3><p>Every person in the frame is detected and 17 body keypoints are estimated: eyes, ears, shoulders, elbows, wrists, hips, knees and ankles.</p><em>YOLOv8 Pose</em></div>
-    <div class="st"><div class="n">03</div><h3>Track identities</h3><p>Detections are linked across frames so each person keeps one identity through the clip. Each tracked person is labelled as an officer or a civilian.</p><em>ByteTrack</em></div>
-    <div class="st"><div class="n">04</div><h3>Read facial expressions</h3><p>The face is located from the eye, ear and nose keypoints and classified into eight expressions. The expression and the model’s confidence are shown whenever a face is visible; a face that is turned away, covered or too small is marked not visible.</p><em>HSEmotion (EfficientNet-B0)</em></div>
+    <div class="st"><div class="n">03</div><h3>Track identities</h3><p>Detections are linked across frames so each person keeps one identity through the clip. The people central to each encounter are tracked and labelled as officer or civilian; other people in view are detected and outlined with grey dashed boxes.</p><em>ByteTrack</em></div>
+    <div class="st"><div class="n">04</div><h3>Read facial expressions</h3><p>The face is located from the eye, ear and nose keypoints and classified into eight expressions. The expression and the model’s confidence are shown whenever a face is visible; a face that is turned away, blurred, partly out of frame or too small is marked as not readable.</p><em>HSEmotion (EfficientNet-B0)</em></div>
     <div class="st"><div class="n">05</div><h3>Recognise gestures and movement</h3><p>Rules on the keypoints recognise raised hands, an extended arm, a hand near the head and a hand in contact with another person. Body speed, with camera motion removed, gives standing, walking or running; torso angle gives lying and falling.</p><em>Keypoint rules · optical flow</em></div>
     <div class="st"><div class="n">06</div><h3>Assess the scene</h3><p>Each signal maps to a level on the 0–5 scale. For every one-second window, the scene assessment is the highest level observed, and the signals behind it are listed as reasons.</p><em>Escalation scale</em></div>
   </div>
@@ -215,8 +216,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
     <tr><td></td><td>Hand in contact with another person</td><td>4</td></tr>
     <tr><td>Facial expression</td><td>Neutral or smiling</td><td>1</td></tr>
     <tr><td></td><td>Surprised, sad or contempt</td><td>2</td></tr>
-    <tr><td></td><td>Fearful or disgust</td><td>3</td></tr>
-    <tr><td></td><td>Angry (counts as 3 in the scene assessment)</td><td>4</td></tr>
+    <tr><td></td><td>Fearful, disgust or angry</td><td>3</td></tr>
     <tr><td>Scene</td><td>Five or more people in view</td><td>2</td></tr>
     <tr><td>Weapon</td><td>Firearm aimed at a person at close range (annotated)</td><td>5</td></tr>
   </tbody></table></div>
@@ -238,14 +238,14 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
     <li><b>Facial expressions.</b> The expression model was trained on photographs, not body-camera footage. Faces are often small, blurred, turned away or in motion, and an expression does not establish what a person feels.</li>
     <li><b>Weapon detection.</b> Firearms are not detected automatically yet. Moments when a firearm is aimed at a person are annotated from the footage so the scene assessment reflects them, and are labelled as annotated.</li>
     <li><b>No voice analysis.</b> The demo copies of the clips have no audio track, so voice is not analysed.</li>
-    <li><b>Identities.</b> Officer and civilian labels were checked against the footage when each clip was set up.</li>
+    <li><b>Identities.</b> Officer and civilian labels were checked against the footage when each clip was set up. Bystanders and additional officers are detected (grey dashed boxes) but not analysed individually.</li>
     <li><b>Scoring rules.</b> The mapping from signals to levels is a working definition pending the research team's review.</li>
   </ul>
 </div></main>
 
 <main id="sources" class="view" hidden><div class="wrap page">
   <h1>Sources</h1>
-  <p class="lede">Five publicly accessible body-camera videos selected from the project dataset, each showing a different kind of interaction. Original publishing agencies and release dates are pending verification.</p>
+  <p class="lede">Five publicly accessible body-camera videos from the project dataset, each showing a different kind of interaction. Clip IDs and source links match the project&#39;s annotation workbook.</p>
   <div class="scroll"><table class="d"><thead><tr><th>Clip</th><th>Selected to show</th><th>Excerpt</th><th>Source</th><th>Accessed</th></tr></thead><tbody>
     <tr><td>clip00027</td><td>A calm interaction: speaking, turning or raising a hand does not indicate high risk</td><td class="mono">00:05–00:24</td><td><a href="https://youtu.be/mmrNtSeA1I0">youtu.be/mmrNtSeA1I0</a></td><td>Dec 2026</td></tr>
     <tr><td>clip00010</td><td>Facial features, body movement, physical control and a firearm at close range</td><td class="mono">00:33–01:05</td><td><a href="https://youtu.be/NHc-VDZLjrw">youtu.be/NHc-VDZLjrw</a></td><td>Dec 2026</td></tr>
@@ -259,7 +259,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
 <script>
 {
 const FPS=30,LV=["None","Very low","Low","Moderate","High","Very high"];
-const LVD=["No escalation signal detected.","Calm: people standing or walking, neutral expressions, no distinct gesture.","Low: an extended arm, a surprised or sad expression, or five or more people in view.","Moderate: running, a person lying on the ground, both hands raised, or a fearful expression.","High: a fall to the ground, or a hand in contact with another person.","Very high: a firearm aimed at a person at close range."];
+const LVD=["No escalation signal detected.","Calm: people standing or walking, neutral expressions, no distinct gesture.","Low: an extended arm, a surprised or sad expression, or five or more people in view.","Moderate: running, a person lying on the ground, both hands raised, or a fearful, disgusted or angry expression.","High: a fall to the ground, or a hand in contact with another person.","Very high: a firearm aimed at a person at close range."];
 const CH=[["body","Body movement"],["gesture","Gesture"],["face","Facial expression"]];
 const CUE={1:"Hand raised",2:"Hand near head",4:"Lying position",8:"Arm extended"};
 const CASES=[
@@ -298,7 +298,7 @@ const data={};let C=null,CID=null,trk={},lastSeg=-1,lastF=-1;const opt={box:true
 const VIEWS=["home","method","scale","limitations","sources"];
 
 document.querySelector("#scaleT tbody").innerHTML=LV.map((l,i)=>`<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--r${i});vertical-align:-1px;margin-right:8px"></span>${i} · ${l}</td><td>${LVD[i]}</td></tr>`).join("");
-$("key").innerHTML=LV.slice(1).map((l,i)=>`<span><i style="background:var(--r${i+1})"></i>${i+1} ${l.toLowerCase()}</span>`).join("")+`<span><i style="border:1px dashed var(--ink3)"></i>not observable</span><span><i style="background:var(--ink2);width:3px"></i>pose cue</span>`;
+$("key").innerHTML=LV.slice(1).map((l,i)=>`<span><i style="background:var(--r${i+1})"></i>${i+1} ${l.toLowerCase()}</span>`).join("")+`<span><i style="border:1px dashed var(--ink3)"></i>not scored</span><span><i style="background:var(--ink2);width:3px"></i>pose cue</span>`;
 
 const T=()=>vid.currentTime+(C?C.start:0);
 const segAt=t=>{const S=C.segments;for(let i=S.length-1;i>=0;i--)if(t>=S[i].s-1e-6)return i;return 0};
@@ -368,7 +368,7 @@ function draw(force){
     if(opt.box){ctx.lineWidth=2;ctx.strokeStyle=col;ctx.strokeRect(x1*s,y1*s,(x2-x1)*s,(y2-y1)*s);
       const ct=cueTxt(cueAt(p,f));tag(x1*s,ty,`${p}${C.people[p].role?" · "+C.people[p].role:""}${ct?" · "+ct.toLowerCase():""}`,col,"#fff",fs,W)}
     if(opt.face){const sg=g.sig[p]||{},face=clean(sg.face),ges=clean(sg.gesture);let yy=y1*s+(ty<y1*s?4:fs+12);
-      if(face){const na=/^(not |too |unclear|covered|mask|turned away|partly)/i.test(face);yy+=tag(x1*s+2,yy,trunc("Face: "+face,62),"rgba(10,11,12,.78)",na?"#b9bec4":"#fff",fs*.95,W)+3}
+      if(face){const na=/^(not |too |unclear|covered|mask|turned away|partly|obscured)/i.test(face);yy+=tag(x1*s+2,yy,trunc("Face: "+face,62),"rgba(10,11,12,.78)",na?"#b9bec4":"#fff",fs*.95,W)+3}
       if(ges)tag(x1*s+2,yy,trunc("Gesture: "+ges,62),"rgba(10,11,12,.78)","#fff",fs*.95,W)}}
   if(opt.strip){const bh=Math.max(24,28*s);ctx.fillStyle="rgba(10,11,12,.76)";ctx.fillRect(0,H-bh,W,bh);ctx.fillStyle=css("--r"+g.risk);ctx.fillRect(0,H-bh,6,bh);
     ctx.font=`500 ${Math.max(10.5,12.5*Math.min(1.1,s*1.15))}px Inter,sans-serif`;ctx.fillStyle="#fff";ctx.fillText(`Scene ${g.risk} · ${LV[g.risk]}${W>540?"   —   "+g.label:""}`,16,H-bh/2+4.5)}
