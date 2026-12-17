@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: contents rail + one column; each finding is a chart with one or two sentences.
-   Colors: teal = this pipeline, slate = Gemini 3.8 Flash, ochre = Gemini 4 Hydrogen, hollow ring = human label.
+   Colors: teal = this pipeline, slate = Gemini 3.8 Flash, ochre = Gemini 4 Hydrogen, hollow ring = reference label.
    Escalation levels 0-5 use one sequential scale. */
 :root {
   --bg: #f3f3f0; --paper: #fcfcfa; --ink: #191c1f; --muted: #5c636a; --rule: #d9dbd5; --rule-strong: #b3b8b0;
@@ -171,7 +171,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
       <li><a href="#timeline"><span>1</span>Second by second</a></li>
       <li><a href="#drivers"><span>2</span>What sets the level</a></li>
       <li><a href="#faces"><span>3</span>Readable faces</a></li>
-      <li><a href="#firstlook"><span>4</span>First look vs. human</a></li>
+      <li><a href="#firstlook"><span>4</span>First look vs. reference</a></li>
       <li><a href="#speed"><span>5</span>Speed and privacy</a></li>
     </ol>
     <p>How it was done</p>
@@ -186,13 +186,13 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
 
   <main>
     <header class="top">
-      <div class="tag"><span>UMass Boston · <b>Smart Body-Camera project</b></span><span>Demo set · <b>5 clips, 130 s</b></span><span>Pipeline <b>v1</b></span><span><b>2026-12-17</b></span><span><a href="index.html">← Interactive demonstration</a></span></div>
+      <div class="tag"><span>UMass Boston · <b>Smart Body-Camera project</b></span><span>Demo set · <b>5 clips, 130 s</b></span><span>Pipeline <b>v1</b></span><span><b>2026-12-17</b></span></div>
       <h1>Escalation scoring from pose tracking and facial expressions</h1>
       <p class="lede">Open computer-vision models detect and track each person, estimate their body pose and read their facial expressions. Fixed rules turn these signals into a 0–5 escalation level for every second of footage. This report covers the five demonstration clips and prepares the comparison with the Gemini results on the shared test set.</p>
-      <div class="models"><span class="m o">This pipeline (YOLOv8 Pose + ByteTrack + HSEmotion)</span><span class="m f">Gemini 3.8 Flash</span><span class="m h">Gemini 4 Hydrogen</span><span class="ring">Human annotator</span></div>
+      <div class="models"><span class="m o">This pipeline (YOLOv8 Pose + ByteTrack + HSEmotion)</span><span class="m f">Gemini 3.8 Flash</span><span class="m h">Gemini 4 Hydrogen</span><span class="ring">Reference labels (Dr. Zhu&#39;s dataset)</span></div>
       <div class="figs">
         <div class="fig"><b>130</b><span>seconds scored, one level per second, across 5 clips</span></div>
-        <div class="fig"><b>39%</b><span>of person-seconds with a readable face and an expression</span></div>
+        <div class="fig"><b>45%</b><span>of person-seconds with a readable face and an expression</span></div>
         <div class="fig"><b>2.3</b><span>frames per second for pose + tracking on a 2-core CPU, no GPU</span></div>
         <div class="fig"><b>0</b><span>uploads: the footage never leaves the machine</span></div>
       </div>
@@ -207,7 +207,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
         <div class="legend"><span class="lvkey" id="lvkey"></span><span>0 = none · 5 = very high</span></div>
         <div class="strips" id="strips"></div>
       </div>
-      <p>The traffic stop stays at level 1 throughout. The hall struggle and the handcuffing clip rise to 4 for a few seconds and fall back, and the arrest reaches 5 while a firearm is aimed at close range. A single label per clip, as in the human annotation, cannot show when the risk rises; the per-second level can.</p>
+      <p>The traffic stop stays at level 1 throughout. The hall struggle and the handcuffing clip rise to 4 for a few seconds and fall back, and the arrest reaches 5 while a firearm is aimed at close range. A single label per clip, as in the reference labels, cannot show when the risk rises; the per-second level can.</p>
     </section>
 
     <section id="drivers" aria-labelledby="h-drivers">
@@ -228,7 +228,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
     </section>
 
     <section id="faces" aria-labelledby="h-faces">
-      <h2 id="h-faces"><span class="n">3</span>A face is readable in about four of ten person-seconds</h2>
+      <h2 id="h-faces"><span class="n">3</span>A face is readable in close to half of all person-seconds</h2>
       <div class="chart" role="img" aria-label="Person-seconds per clip by face readability">
         <p class="chart-title">Person-seconds per clip, by what the expression model could read</p>
         <div class="legend">
@@ -243,14 +243,14 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
     </section>
 
     <section id="firstlook" aria-labelledby="h-firstlook">
-      <h2 id="h-firstlook"><span class="n">4</span>First look against the human labels and Gemini</h2>
+      <h2 id="h-firstlook"><span class="n">4</span>First look against the reference labels and Gemini</h2>
       <p>Four of the demonstration clips overlap segments of the shared test set. Two match a test segment exactly; two cover only part of one. The pipeline's per-second levels are reduced to one value per segment: the highest level reached.</p>
       <div class="chart">
         <p class="chart-title">Escalation levels per segment</p>
-        <div class="legend"><span class="ring">Human</span><span class="m o">This pipeline</span><span class="m f">Flash</span><span class="m h">Hydrogen</span><span>Faded = differs from the human</span></div>
+        <div class="legend"><span class="ring">Reference label</span><span class="m o">This pipeline</span><span class="m f">Flash</span><span class="m h">Hydrogen</span><span>Faded = differs from the reference label</span></div>
         <div class="tbl-wrap"><table class="cmp" id="cmp"></table></div>
       </div>
-      <p>On the two segments that match exactly, the pipeline's overall level equals the human label in both, where both Gemini models are one or two levels lower. Body and gesture levels are within one level of the human in every case. Facial escalation is the weakest signal, which agrees with Gemini's results on the full test set (0–7% exact).</p>
+      <p>On the two segments that match exactly, the pipeline's overall and facial levels equal the reference labels in both, where both Gemini models are one or two levels lower on overall risk. Body and gesture levels are within one level of the reference label in every case. On the full test set, Gemini matched facial escalation exactly in only 0–7% of segments.</p>
       <p class="note"><strong>Not an accuracy result.</strong> Two segments, plus two partial ones, cannot show that one method is better. The rule "highest level in the segment" was chosen for this table and has not been tested on any other data. The arrest's level 5 comes from the annotated firearm; the pipeline alone reaches 4. The full comparison on all 32 test segments is planned in section 9.</p>
     </section>
 
@@ -275,7 +275,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
         <span class="d">expressions</span><span class="a">→</span><span class="s">rules</span><span class="a">→</span><span class="d">level per second</span>
       </div>
       <div class="chips"><span>YOLOv8m-pose (Ultralytics 8.4)</span><span>ByteTrack tracker</span><span>HSEmotion enet_b0_8, 8 expressions</span><span>1-second windows</span><span>expression every 2nd frame</span><span>show ≥ 30% · score ≥ 45%</span><span>camera-motion compensation</span><span>no audio used</span></div>
-      <p>Each person is detected and tracked across frames, with 17 body keypoints per frame. The face is cropped from the head keypoints and passed to the expression model. Movement speed is measured after removing the camera's own motion (phase correlation between frames), so a running officer's camera does not make everyone look as if they were running. Officer and civilian labels were checked against the footage when each clip was set up.</p>
+      <p>Each person is detected and tracked across frames, with 17 body keypoints per frame. The face is cropped from the head keypoints and passed to the expression model. Movement speed is measured after removing the camera's own motion (phase correlation between frames), so a running officer's camera does not make everyone look as if they were running. Officer and civilian roles were assigned from uniforms, sleeve patches and duty gear and checked against the footage; contact between two officers does not count as escalation.</p>
     </section>
 
     <section id="rules" aria-labelledby="h-rules">
@@ -289,14 +289,14 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
         <div class="rule"><span class="k"></span><span>Hand raised, or hand near the head</span><span class="lvl">1</span></div>
         <div class="rule"><span class="k"></span><span>Arm extended</span><span class="lvl">2</span></div>
         <div class="rule"><span class="k"></span><span>Both hands raised</span><span class="lvl">3</span></div>
-        <div class="rule"><span class="k"></span><span>Hand in contact with another person (wrist within 0.09 body heights)</span><span class="lvl">4</span></div>
+        <div class="rule"><span class="k"></span><span>Hand in contact with another person (wrist within 0.09 body heights; contact between two officers is not counted)</span><span class="lvl">4</span></div>
         <div class="rule"><span class="k">Facial expression</span><span>Neutral or happy</span><span class="lvl">1</span></div>
         <div class="rule"><span class="k"></span><span>Surprised, sad or contempt</span><span class="lvl">2</span></div>
         <div class="rule"><span class="k"></span><span>Fearful, disgust or angry</span><span class="lvl">3</span></div>
         <div class="rule"><span class="k">Scene</span><span>Five or more people in view</span><span class="lvl">2</span></div>
         <div class="rule"><span class="k">Weapon</span><span>Firearm aimed at a person at close range (annotated by hand)</span><span class="lvl">5</span></div>
       </div>
-      <p class="small muted">A calm second scores 1, not 0, because standing or walking is level 1. This matches the human annotator's habit of rating calm scenes 1, which Dr. Zhu's report identified as a source of disagreement for Gemini.</p>
+      <p class="small muted">A calm second scores 1, not 0, because standing or walking is level 1. This matches the reference labels, which rate calm scenes 1, which Dr. Zhu's report identified as a source of disagreement for Gemini.</p>
     </section>
 
     <section id="scripts" aria-labelledby="h-scripts">
@@ -304,6 +304,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
       <div class="scripts">
         <div class="script"><div class="name">auto.py<small>Signals and levels</small></div><div><p>Reads expressions with HSEmotion, checks whether each face is readable, applies the gesture and movement rules, and writes one level per second with the reasons behind it.</p><div class="io">tracks + keypoints + clip.mp4 → site/&lt;clip&gt;.json</div></div></div>
         <div class="script"><div class="name">convert_manual.py<small>Identities</small></div><div><p>Builds each clip's people from the tracks: the officer and civilian labels checked against the footage, and the camera wearer.</p></div></div>
+        <div class="script"><div class="name">add_people.py<small>Officers in crowded scenes</small></div><div><p>Adds every other officer from the automatic tracks, using time ranges checked against uniforms and patches, and leaves people whose role cannot be confirmed unlabelled.</p></div></div>
         <div class="script"><div class="name">track_auto.py · filter_people.py · stitch2.py<small>Automatic tracking (experimental)</small></div><div><p>A fully automatic path: runs YOLOv8 Pose with ByteTrack, removes short or tiny detections and joins track pieces of the same person after occlusions.</p><div class="io">clip.mp4 → raw/&lt;clip&gt;_tracks.json</div></div></div>
         <div class="script"><div class="name">roles.py · check_roles.py<small>Automatic roles (experimental)</small></div><div><p>Assigns officer or civilian from clothing colour. Correct for 14 of 16 tracks, so not yet used.</p></div></div>
       </div>
@@ -311,17 +312,17 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
 
     <section id="plan" aria-labelledby="h-plan">
       <h2 id="h-plan"><span class="n">9</span>Plan for the comparison on the 32 test segments</h2>
-      <p>The comparison will use Dr. Zhu's own scripts: <code>cut_segments.py</code> to cut the same segments, his ground truth and label rules (<code>labels.py</code>), and <code>score_results.py</code> and <code>final_metrics.py</code> to score the answers, so the numbers are directly comparable with the Gemini results.</p>
+      <p>The comparison will use Dr. Zhu's own scripts: <code>cut_segments.py</code> to cut the same segments, his reference labels and label rules (<code>labels.py</code>), and <code>score_results.py</code> and <code>final_metrics.py</code> to score the answers, so the numbers are directly comparable with the Gemini results.</p>
       <div class="fields">
         <div><h3>Can be compared</h3><ul><li>Overall risk level</li><li>Gesture escalation level</li><li>Facial escalation level</li><li>Activity (standing, walking, running, lying down, falling; grabbing from contact)</li><li>Sudden movement</li><li>Gesture (open posture or not)</li><li>Faces visible</li></ul></div>
         <div><h3>Not covered by these models</h3><ul><li>Weapon (no weapon detector yet)</li><li>Voice escalation (no audio model)</li><li>Location and incident type</li></ul></div>
-        <div><h3>Status</h3><ul><li>Scripts, ground truth and all Gemini answers received</li><li><b>Waiting for the 32 test video segments</b> (not distributed with the code)</li><li>Rules for turning per-second levels into segment fields to be fixed on the 7 development segments first</li></ul></div>
+        <div><h3>Status</h3><ul><li>Scripts, reference labels and all Gemini answers received</li><li><b>Waiting for the 32 test video segments</b> (not distributed with the code)</li><li>Rules for turning per-second levels into segment fields to be fixed on the 7 development segments first</li></ul></div>
       </div>
     </section>
 
     <section id="limits" aria-labelledby="h-limits">
       <h2 id="h-limits"><span class="n">10</span>Limits and next steps</h2>
-      <p>The results so far come from five short clips chosen for the demonstration, and accuracy against human labels has not yet been measured. Identities are checked by hand; the automatic officer/civilian labels are not reliable enough yet. The firearm moment is annotated, not detected. The demonstration copies have no audio, so voice is not analysed.</p>
+      <p>The results so far come from five short clips chosen for the demonstration, and accuracy against the reference labels has not yet been measured. Identities are checked by hand; the automatic officer/civilian labels are not reliable enough yet. The firearm moment is annotated, not detected. The demonstration copies have no audio, so voice is not analysed.</p>
       <p>Next: obtain the test segments; fix the segment-level rules on the 7 development segments; run the pipeline on all 32 test segments and score it with Dr. Zhu's scripts; then test whether combining both methods (Gemini's scene understanding with the pipeline's per-second body and face signals) improves on either one alone.</p>
     </section>
 
@@ -331,7 +332,7 @@ footer { margin-top: 48px; padding-top: 16px; border-top: 2px solid var(--ink); 
   </main>
 </div>
 <script>
-const DATA = {"strips": [{"id": "clip00027", "name": "Traffic stop", "start": 5.0, "levels": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "people": 2}, {"id": "clip00010", "name": "Arrest behind a house", "start": 33.0, "levels": [1, 1, 3, 1, 1, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 3, 1, 5, 5, 5, 5, 5, 4, 3, 5, 5, 5, 5], "people": 2}, {"id": "clip00012", "name": "Struggle in a public hall", "start": 20.0, "levels": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 4, 3, 1, 2, 4, 3, 1, 1, 1, 4, 3, 2, 2, 2, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "people": 5}, {"id": "clip00034", "name": "Handcuffing, several officers", "start": 46.0, "levels": [2, 1, 1, 2, 2, 2, 2, 4, 3, 4, 4, 4, 3, 1, 1, 1, 2, 2, 2, 2, 1], "people": 2}, {"id": "clip00017", "name": "Directions in a store", "start": 20.0, "levels": [1, 1, 1, 2, 2, 1, 1, 1], "people": 3}], "drivers": [{"id": "clip00027", "none": 19}, {"id": "clip00010", "none": 5, "face": 1, "body": 3, "firearm": 21, "hold": 2}, {"id": "clip00012", "crowd": 16, "none": 27, "body": 4, "hold": 3}, {"id": "clip00034", "crowd": 9, "none": 6, "body": 4, "hold": 2}, {"id": "clip00017", "none": 6, "face": 2}], "faces": [{"id": "clip00027", "expr": 7, "notvis": 10, "other": 4, "away": 7}, {"id": "clip00010", "expr": 18, "notvis": 7, "other": 5}, {"id": "clip00012", "expr": 19, "other": 5, "away": 23, "notvis": 3}, {"id": "clip00034", "away": 8, "other": 2, "expr": 9, "notvis": 6}, {"id": "clip00017", "away": 6, "expr": 5, "notvis": 4}]};
+const DATA = {"strips": [{"id": "clip00027", "name": "Traffic stop", "start": 5.0, "levels": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, {"id": "clip00010", "name": "Arrest behind a house", "start": 33.0, "levels": [1, 1, 3, 1, 1, 3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 4, 3, 1, 5, 5, 5, 5, 5, 4, 3, 5, 5, 5, 5]}, {"id": "clip00012", "name": "Struggle in a public hall", "start": 20.0, "levels": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 2, 4, 3, 1, 2, 4, 3, 1, 1, 1, 4, 3, 2, 2, 4, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]}, {"id": "clip00034", "name": "Handcuffing, several officers", "start": 46.0, "levels": [2, 1, 3, 2, 3, 2, 2, 4, 3, 4, 4, 4, 3, 1, 1, 2, 2, 2, 2, 2, 2]}, {"id": "clip00017", "name": "Directions in a store", "start": 20.0, "levels": [1, 1, 1, 2, 2, 1, 1, 1]}], "drivers": [{"id": "clip00027", "none": 19}, {"id": "clip00010", "none": 5, "face": 1, "body": 3, "firearm": 21, "hold": 2}, {"id": "clip00012", "crowd": 15, "none": 27, "body": 4, "hold": 4}, {"id": "clip00034", "crowd": 9, "none": 3, "face": 3, "body": 5, "hold": 1}, {"id": "clip00017", "none": 6, "face": 2}], "faces": [{"id": "clip00027", "expr": 7, "notvis": 10, "other": 4, "away": 7}, {"id": "clip00010", "expr": 18, "notvis": 7, "other": 5}, {"id": "clip00012", "expr": 24, "notvis": 20, "other": 5, "away": 38}, {"id": "clip00034", "other": 8, "expr": 55, "away": 8, "notvis": 11}, {"id": "clip00017", "away": 6, "expr": 4, "notvis": 2}]};
 const $ = id => document.getElementById(id);
 const LV = ["var(--l0)","var(--l1)","var(--l2)","var(--l3)","var(--l4)","var(--l5)"];
 $("lvkey").innerHTML = LV.map((c,i)=>`<i style="background:${c}">${i}</i>`).join("");
@@ -355,17 +356,17 @@ stacked("drivers-rows", DATA.drivers, ["none","body","face","crowd","hold","fire
   ["var(--c-none)","var(--c-body)","var(--c-face)","var(--c-crowd)","var(--c-hold)","var(--c-fire)"], "s");
 stacked("faces-rows", DATA.faces, ["expr","away","notvis","other"],
   ["var(--c-face)","var(--c-crowd)","var(--c-none)","var(--c-hold)"], "p·s");
-// [segment, demo clip, covered, human g/f/o, ours g/f/o, hydrogen g/f/o, flash o]
+// [segment, demo clip, covered, reference g/f/o, ours g/f/o, hydrogen g/f/o, flash o]
 const CMP = [
   ["clip00017_s01","Directions in a store","full 8 s",[2,2,2],[1,2,2],[0,1,1],1],
-  ["clip00034_s02","Handcuffing, several officers","full 21 s",[3,3,4],[4,1,4],[3,2,3],2],
+  ["clip00034_s02","Handcuffing, several officers","full 21 s",[3,3,4],[4,3,4],[3,2,3],2],
   ["clip00027_s01","Traffic stop","19 of 26 s",[1,1,1],[1,1,1],[0,0,0],1],
   ["clip00010_s01","Arrest behind a house","32 of 50 s",[5,5,5],[4,3,5],[5,3,5],5]
 ];
 const lv = (cls, v, h, star) => v===null ? `<span class="lv na">–</span>` :
   `<span class="lv ${cls}${cls!=="hu"&&v!==h?" miss":""}">${v}</span>${star?'<span class="star">*</span>':""}`;
 $("cmp").innerHTML = `<thead><tr><th>Segment</th><th class="grp" colspan="3">Body &amp; gesture</th><th class="grp" colspan="3">Facial</th><th class="grp" colspan="4">Overall risk</th></tr>` +
-  `<tr><th></th><th class="grp">Human</th><th>Ours</th><th>Hyd.</th><th class="grp">Human</th><th>Ours</th><th>Hyd.</th><th class="grp">Human</th><th>Ours</th><th>Hyd.</th><th>Flash</th></tr></thead><tbody>` +
+  `<tr><th></th><th class="grp">Ref.</th><th>Ours</th><th>Hyd.</th><th class="grp">Ref.</th><th>Ours</th><th>Hyd.</th><th class="grp">Ref.</th><th>Ours</th><th>Hyd.</th><th>Flash</th></tr></thead><tbody>` +
   CMP.map(([s,name,cov,h,o,y,f]) => `<tr><td class="seg">${s}<small>${name} · ${cov}</small></td>` +
     `<td class="grp">${lv("hu",h[0])}</td><td>${lv("o",o[0],h[0])}</td><td>${lv("h",y[0],h[0])}</td>` +
     `<td class="grp">${lv("hu",h[1])}</td><td>${lv("o",o[1],h[1])}</td><td>${lv("h",y[1],h[1])}</td>` +

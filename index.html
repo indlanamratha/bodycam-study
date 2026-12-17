@@ -147,7 +147,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
         <button class="btn" id="play"><svg width="11" height="12" viewBox="0 0 11 12"><path id="pi" d="M0 0l11 6L0 12z" fill="currentColor"/></svg><span id="pt">Play</span></button>
         <div class="seg"><button class="btn" id="back">−1 s</button><button class="btn" id="fwd">+1 s</button></div>
         <div class="seg" aria-label="Speed"><button class="btn" data-rate=".25">¼×</button><button class="btn" data-rate=".5">½×</button><button class="btn" data-rate="1" aria-pressed="true">1×</button></div>
-        <label class="chk" title="Coloured boxes: tracked people. Grey dashed boxes: other people detected in view."><input type="checkbox" id="oBox" checked>People</label>
+        <label class="chk" title="Coloured boxes: officers and civilians involved. Grey dashed boxes: other people in view, not analysed individually."><input type="checkbox" id="oBox" checked>People</label>
         <label class="chk"><input type="checkbox" id="oPose" checked>Body pose</label>
         <label class="chk"><input type="checkbox" id="oFace" checked>Expressions</label>
         <label class="chk"><input type="checkbox" id="oStrip" checked>Scene bar</label>
@@ -183,7 +183,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
   <div class="steps">
     <div class="st"><div class="n">01</div><h3>Prepare footage</h3><p>Each selected excerpt is cut, the video-player interface is cropped out, and the clip is normalised to 1280×720 at 30 frames per second.</p><em>FFmpeg</em></div>
     <div class="st"><div class="n">02</div><h3>Detect people and estimate pose</h3><p>Every person in the frame is detected and 17 body keypoints are estimated: eyes, ears, shoulders, elbows, wrists, hips, knees and ankles.</p><em>YOLOv8 Pose</em></div>
-    <div class="st"><div class="n">03</div><h3>Track identities</h3><p>Detections are linked across frames so each person keeps one identity through the clip. The people central to each encounter are tracked and labelled as officer or civilian; other people in view are detected and outlined with grey dashed boxes.</p><em>ByteTrack</em></div>
+    <div class="st"><div class="n">03</div><h3>Track identities</h3><p>Detections are linked across frames so each person keeps one identity through the clip. Officers and civilians are identified from uniforms, sleeve patches and duty gear, and checked against the footage. The officer and civilian at the centre of each scene are numbered; other officers are labelled “Officer”. Other people in view, such as bystanders or anyone seen too briefly to track, are outlined with grey dashed boxes.</p><em>ByteTrack</em></div>
     <div class="st"><div class="n">04</div><h3>Read facial expressions</h3><p>The face is located from the eye, ear and nose keypoints and classified into eight expressions. The expression and the model’s confidence are shown whenever a face is visible; a face that is turned away, blurred, partly out of frame or too small is marked as not readable.</p><em>HSEmotion (EfficientNet-B0)</em></div>
     <div class="st"><div class="n">05</div><h3>Recognise gestures and movement</h3><p>Rules on the keypoints recognise raised hands, an extended arm, a hand near the head and a hand in contact with another person. Body speed, with camera motion removed, gives standing, walking or running; torso angle gives lying and falling.</p><em>Keypoint rules · optical flow</em></div>
     <div class="st"><div class="n">06</div><h3>Assess the scene</h3><p>Each signal maps to a level on the 0–5 scale. For every one-second window, the scene assessment is the highest level observed, and the signals behind it are listed as reasons.</p><em>Escalation scale</em></div>
@@ -213,7 +213,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
     <tr><td></td><td>Hand raised, or hand near the head</td><td>1</td></tr>
     <tr><td></td><td>Arm extended</td><td>2</td></tr>
     <tr><td></td><td>Both hands raised</td><td>3</td></tr>
-    <tr><td></td><td>Hand in contact with another person</td><td>4</td></tr>
+    <tr><td></td><td>Hand in contact with another person (contact between two officers is not counted)</td><td>4</td></tr>
     <tr><td>Facial expression</td><td>Neutral or smiling</td><td>1</td></tr>
     <tr><td></td><td>Surprised, sad or contempt</td><td>2</td></tr>
     <tr><td></td><td>Fearful, disgust or angry</td><td>3</td></tr>
@@ -238,7 +238,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
     <li><b>Facial expressions.</b> The expression model was trained on photographs, not body-camera footage. Faces are often small, blurred, turned away or in motion, and an expression does not establish what a person feels.</li>
     <li><b>Weapon detection.</b> Firearms are not detected automatically yet. Moments when a firearm is aimed at a person are annotated from the footage so the scene assessment reflects them, and are labelled as annotated.</li>
     <li><b>No voice analysis.</b> The demo copies of the clips have no audio track, so voice is not analysed.</li>
-    <li><b>Identities.</b> Officer and civilian labels were checked against the footage when each clip was set up. Bystanders and additional officers are detected (grey dashed boxes) but not analysed individually.</li>
+    <li><b>Identities.</b> Officer and civilian roles were assigned from uniforms, patches and duty gear and checked against the footage. Additional officers are labelled “Officer” without a number, because one officer can be split into several tracks when they leave and re-enter the frame. People whose role cannot be confirmed from the footage are not labelled.</li>
     <li><b>Scoring rules.</b> The mapping from signals to levels is a working definition pending the research team's review.</li>
   </ul>
 </div></main>
@@ -268,24 +268,24 @@ const CASES=[
  {id:"tense",file:"c10.json",name:"Arrest behind a house",
   scen:"An officer searches the yard behind a house and finds a man hiding in a recycling bin. The officer pulls him out and he falls to the ground. The officer’s firearm is drawn and aimed at close range while commands are given."},
  {id:"contact",file:"c12.json",name:"Struggle in a public hall",
-  scen:"In a public hall with press cameras, a woman runs across the room and a struggle breaks out between officers and civilians. Officers hold people back, separate the groups, and the crowd settles."},
+  scen:"In a public hall with press cameras, a woman runs across the room and sheriff’s deputies restrain her. A second woman reaches into the struggle and is held back, and the room then settles."},
  {id:"officers",file:"c34.json",name:"Handcuffing, several officers",
   scen:"Several officers stand around a handcuffed man lying on the ground in a parking lot. One officer pulls him up by his handcuffed arms; he is then lowered again while the officers stand by."},
  {id:"pointing",file:"c17.json",name:"Directions in a store",
-  scen:"Two officers walk through a grocery store. A man at the edge of the frame points in a direction; the officers look, respond and move off the way he pointed."}];
+  scen:"Officers walk through a grocery store. The officer wearing the camera points in a direction; the other officers look, respond and move off that way. A store employee passes by."}];
 const TOUR=[
  {c:"calm",at:5.0,hold:8,ch:"Overview",say:"Five body-camera clips. In each, the models detect every person, track them, estimate their pose and read their facial expression. These signals are combined into a scene assessment every second."},
  {c:"calm",from:5.0,to:24.0,rate:1,ch:"1 · Traffic stop",say:"The driver steps out, talks with the officer and waits on the sidewalk. Each person's expression and gesture are shown next to them as the clip plays."},
  {c:"tense",at:33.0,hold:6,ch:"2 · Arrest behind a house",say:"A search behind a house, seen from the officer wearing the camera. The person found in the recycling bin is tracked as Civilian 1."},
  {c:"tense",from:33.0,to:46.0,rate:.5,ch:"2 · Arrest behind a house",say:"He comes out of the bin with his hands up and goes to the ground. Raised hands, the lying position and his expression are detected frame by frame."},
  {c:"tense",from:46.0,to:65.0,rate:1,ch:"2 · Arrest behind a house",say:"While the firearm is aimed at him, the scene is at level 5. Raised hands, the lying position and his expression are shown alongside."},
- {c:"contact",at:20.0,hold:6,ch:"3 · Struggle in a public hall",say:"A crowded hall. Coloured boxes are the officers and civilians involved; grey boxes are other people detected in the room. Five or more people in view raises the assessment to 2."},
+ {c:"contact",at:20.0,hold:6,ch:"3 · Struggle in a public hall",say:"A crowded hall. Coloured boxes are the deputies and the civilians involved; grey boxes are other people in the room, such as the audience and press. Five or more people in view raises the assessment to 2."},
  {c:"contact",from:28.0,to:50.0,rate:.6,ch:"3 · Struggle in a public hall",say:"A woman runs across the room and a struggle starts. Contact is detected when a person's hand reaches another person's body."},
  {c:"contact",from:50.0,to:70.0,rate:1,ch:"3 · Struggle in a public hall",say:"The groups separate and the contact signals stop."},
  {c:"officers",at:46.0,hold:6,ch:"4 · Handcuffing, several officers",say:"Several officers around a person on the ground. The officer handcuffing him is tracked as Officer 1."},
  {c:"officers",from:46.0,to:67.0,rate:.75,ch:"4 · Handcuffing, several officers",say:"Contact between the officer and the handcuffed person is detected while he is pulled up."},
- {c:"pointing",at:20.0,hold:5,ch:"5 · Directions in a store",say:"Two officers in a grocery store."},
- {c:"pointing",from:20.0,to:28.0,rate:.5,ch:"5 · Directions in a store",say:"A man at the edge of the frame points the way; the officers look and move off. No escalation cue is detected."},
+ {c:"pointing",at:20.0,hold:5,ch:"5 · Directions in a store",say:"Officers in a grocery store."},
+ {c:"pointing",from:20.0,to:28.0,rate:.5,ch:"5 · Directions in a store",say:"The officer wearing the camera points the way; the other officers look and move off. No escalation cue is detected."},
  {c:"pointing",at:27.9,hold:9,ch:"Summary",say:"Each clip is read the same way: detection, tracking, pose, expression and gestures, combined into a scene assessment every second."}];
 const $=id=>document.getElementById(id);const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
 const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
@@ -366,7 +366,7 @@ function draw(force){
       ctx.fillStyle="#fff";for(let k=0;k<17;k++)if(kp[k*3+2]>5){ctx.beginPath();ctx.arc(kp[k*3]*s,kp[k*3+1]*s,2.5,0,7);ctx.fill()}ctx.globalAlpha=1}}
     const[x1,y1,x2,y2]=b;let ty=y1*s-(fs+8);if(ty<0)ty=y1*s+2;
     if(opt.box){ctx.lineWidth=2;ctx.strokeStyle=col;ctx.strokeRect(x1*s,y1*s,(x2-x1)*s,(y2-y1)*s);
-      const ct=cueTxt(cueAt(p,f));tag(x1*s,ty,`${p}${C.people[p].role?" · "+C.people[p].role:""}${ct?" · "+ct.toLowerCase():""}`,col,"#fff",fs,W)}
+      const ct=cueTxt(cueAt(p,f));tag(x1*s,ty,`${C.people[p].label||p}${C.people[p].role?" · "+C.people[p].role:""}${ct?" · "+ct.toLowerCase():""}`,col,"#fff",fs,W)}
     if(opt.face){const sg=g.sig[p]||{},face=clean(sg.face),ges=clean(sg.gesture);let yy=y1*s+(ty<y1*s?4:fs+12);
       if(face){const na=/^(not |too |unclear|covered|mask|turned away|partly|obscured)/i.test(face);yy+=tag(x1*s+2,yy,trunc("Face: "+face,62),"rgba(10,11,12,.78)",na?"#b9bec4":"#fff",fs*.95,W)+3}
       if(ges)tag(x1*s+2,yy,trunc("Gesture: "+ges,62),"rgba(10,11,12,.78)","#fff",fs*.95,W)}}
