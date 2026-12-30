@@ -10,7 +10,7 @@
 --bg:light-dark(#ffffff,#111315);--panel:light-dark(#f5f5f3,#1a1d20);--ink:light-dark(#121416,#eceae6);--ink2:light-dark(#454b53,#b6bbc1);--ink3:light-dark(#767c84,#868c93);
 --rule:light-dark(#e2e0db,#2c3035);--rule2:light-dark(#eeede9,#23262a);--accent:light-dark(#1f4e79,#8fb4d8);--other:light-dark(#9aa0a6,#8a9096);
 --s1:light-dark(#b4532a,#e3905f);--s2:light-dark(#8a6418,#d4ae5a);--s3:light-dark(#7d4a86,#c497cc);--p1:light-dark(#2f5d86,#86b0d8);--p2:light-dark(#2f7566,#7cc3b1);--p5:light-dark(#4f5fa6,#a3afe6);
---r0:light-dark(#ecebe6,#2a2d30);--r1:light-dark(#d6dccb,#3b4233);--r2:light-dark(#e8d8a2,#5b5232);--r3:light-dark(#e1b07a,#7b5531);--r4:light-dark(#c97a52,#9b5238);--r5:light-dark(#9c3b2b,#bd4d3c)}
+--r0:light-dark(#f4f6f8,#24272b);--r1:light-dark(#e4e9ee,#343b44);--r2:light-dark(#9ab8d8,#1757ac);--r3:light-dark(#6d97c4,#257de0);--r4:light-dark(#4a77a8,#6aabf1);--r5:light-dark(#2f5a8a,#b6d5f8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -124,12 +124,12 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
       <p>Computer-vision models detect each person, track them across frames, estimate their body pose and read their facial expressions. Body movement, gestures and expressions are combined automatically into a scene assessment on a 0–5 escalation scale, updated every second of footage.</p>
       <div class="heroact">
         <button class="go" id="tourGo"><svg width="12" height="13" viewBox="0 0 11 12"><path d="M0 0l11 6L0 12z" fill="currentColor"/></svg>Play the guided overview <small id="tourLen">5 min</small></button>
-        <div class="stats"><span><b>5</b> clips</span><span><b>4</b> signal channels</span><span><b>0–5</b> escalation scale</span></div>
+        <div class="stats"><span><b>9</b> clips</span><span><b>4</b> signal channels</span><span><b>0–5</b> escalation scale</span></div>
       </div>
     </section>
 
     <div class="picker" id="picker"></div>
-    <p class="notice">Contains real police body-camera footage released to the public, including physical force and a drawn firearm. Shown for non-commercial research demonstration only.</p>
+    <p class="notice">Contains real police body-camera footage released to the public, including physical force, drawn firearms and gunfire. Shown for non-commercial research demonstration only.</p>
 
     <section id="viewer">
       <div class="scen">
@@ -224,6 +224,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
     <tr><td>Voice</td><td>Calm speech</td><td>1</td></tr>
     <tr><td></td><td>Raised voice, or a command repeated three or more times</td><td>3</td></tr>
     <tr><td></td><td>Shouting</td><td>4</td></tr>
+    <tr><td></td><td>Gunshots heard in the audio</td><td>5</td></tr>
     <tr><td>Scene</td><td>Five or more people in view</td><td>2</td></tr>
     <tr><td>Weapon</td><td>Firearm aimed at a person at close range (annotated)</td><td>5</td></tr>
   </tbody></table></div>
@@ -240,10 +241,11 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
   <h1>Limitations</h1>
   <p class="lede">This is a research demonstration for retrospective analysis. It is not an operational tool and makes no judgement about any individual.</p>
   <ul class="plain">
-    <li><b>Small sample.</b> Five clips, chosen to show different situations. Results do not generalise to other footage.</li>
+    <li><b>Accuracy.</b> On the 32 shared test segments, run fully automatically, the pipeline matches the reference risk level in 11, against 12 for Gemini 4 Hydrogen and 17 for Gemini 3.8 Flash. It is the most accurate of the three on scenes rated 2–4 and misses every scene rated 5, because it cannot see weapons yet. Combined with the weapon reports from Gemini 4 Hydrogen, it matches 16 of 32. Details are in the progress report.</li>
+    <li><b>Small sample.</b> Nine clips, chosen to show different situations. Results do not generalise to other footage.</li>
     <li><b>Accuracy not yet measured.</b> Detection, tracking, expression and gesture outputs have not yet been compared with the project’s reference labels; that evaluation is the next step.</li>
     <li><b>Facial expressions.</b> The expression model was trained on photographs, not body-camera footage. Faces are often small, blurred, turned away or in motion, and an expression does not establish what a person feels.</li>
-    <li><b>Weapon detection.</b> Firearms are not detected automatically yet. Moments when a firearm is aimed at a person are annotated from the footage so the scene assessment reflects them, and are labelled as annotated.</li>
+    <li><b>Weapon detection.</b> Firearms are not yet detected automatically in the image; gunshots are detected automatically in the audio. Moments when a firearm is aimed at a person are annotated from the footage so the scene assessment reflects them, and are labelled as annotated.</li>
     <li><b>Voice.</b> Captions come from an automatic speech model and can mishear words in noisy footage; a few lines were checked against the annotation sheet, and unclear words are marked [unclear]. Loudness depends on how close the speaker is to the camera, so the wearer's own voice can read as louder than it is. Where a clip's audio is not yet available, the voice part is coded by hand from the sheet.</li>
     <li><b>Identities.</b> Officer and civilian roles were assigned from uniforms, patches and duty gear and checked against the footage. Additional officers are labelled “Officer” without a number, because one officer can be split into several tracks when they leave and re-enter the frame. People whose role cannot be confirmed from the footage are not labelled.</li>
     <li><b>Scoring rules.</b> The mapping from signals to levels is a working definition pending the research team's review.</li>
@@ -252,13 +254,17 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
 
 <main id="sources" class="view" hidden><div class="wrap page">
   <h1>Sources</h1>
-  <p class="lede">Five publicly accessible body-camera videos from the project dataset, each showing a different kind of interaction. Clip IDs and source links match the project&#39;s annotation workbook.</p>
+  <p class="lede">Nine publicly accessible police videos from the project dataset (eight body-camera, one dash-camera), each showing a different kind of interaction. Clip IDs and source links match the project&#39;s annotation workbook.</p>
   <div class="scroll"><table class="d"><thead><tr><th>Clip</th><th>Selected to show</th><th>Excerpt</th><th>Source</th><th>Accessed</th></tr></thead><tbody>
     <tr><td>clip00027</td><td>A calm interaction: speaking, turning or raising a hand does not indicate high risk</td><td class="mono">00:05–00:24</td><td><a href="https://youtu.be/mmrNtSeA1I0">youtu.be/mmrNtSeA1I0</a></td><td>Dec 2026</td></tr>
     <tr><td>clip00010</td><td>Facial features, body movement, physical control and a firearm at close range</td><td class="mono">00:33–01:05</td><td><a href="https://youtu.be/NHc-VDZLjrw">youtu.be/NHc-VDZLjrw</a></td><td>Dec 2026</td></tr>
     <tr><td>clip00012</td><td>Several people, physical contact and intervention</td><td class="mono">00:20–01:10</td><td><a href="https://youtu.be/jRTLfm0TG1U">youtu.be/jRTLfm0TG1U</a></td><td>Dec 2026</td></tr>
     <tr><td>clip00034</td><td>Several officers: tracking and attributing actions</td><td class="mono">00:46–01:07</td><td><a href="https://youtu.be/0_RAvYe73JE">youtu.be/0_RAvYe73JE</a></td><td>Dec 2026</td></tr>
     <tr><td>clip00017</td><td>Pointing gestures and coordination in a store</td><td class="mono">00:20–00:28</td><td><a href="https://youtu.be/uNgWubMXEKA">youtu.be/uNgWubMXEKA</a></td><td>Dec 2026</td></tr>
+    <tr><td>clip00047</td><td>Running, a firearm and gunshots, from a dash camera</td><td class="mono">00:09–00:48</td><td><a href="https://youtu.be/pxlXtBYU_AA">youtu.be/pxlXtBYU_AA</a></td><td>Dec 2026</td></tr>
+    <tr><td>clip00013</td><td>Voice: “shots fired” and gunshots with few people in view</td><td class="mono">01:55–02:07</td><td><a href="https://youtu.be/YhTStLm4IUQ">youtu.be/YhTStLm4IUQ</a></td><td>Dec 2026</td></tr>
+    <tr><td>clip00020</td><td>Low light, fast camera movement, gunshots and a fall</td><td class="mono">00:41–00:54</td><td><a href="https://youtu.be/xnyUsgaq9pE">youtu.be/xnyUsgaq9pE</a></td><td>Dec 2026</td></tr>
+    <tr><td>clip00062</td><td>Shouted commands, a firearm and a shooting</td><td class="mono">00:36–01:02</td><td><a href="https://youtu.be/Kj5DH6d6hxg">youtu.be/Kj5DH6d6hxg</a></td><td>Dec 2026</td></tr>
   </tbody></table></div>
 </div></main>
 
@@ -266,7 +272,7 @@ footer{margin-top:72px;padding-block:24px 44px;border-top:1px solid var(--rule);
 <script>
 {
 const FPS=30,LV=["None","Very low","Low","Moderate","High","Very high"];
-const LVD=["No escalation signal detected.","Calm: people standing or walking, calm speech, neutral expressions, no distinct gesture.","Low: an extended arm, a surprised or sad expression, or five or more people in view.","Moderate: running, a person lying on the ground, both hands raised, a fearful, disgusted or angry expression, or a raised voice.","High: a fall to the ground, a hand in contact with another person, or shouting.","Very high: a firearm aimed at a person at close range."];
+const LVD=["No escalation signal detected.","Calm: people standing or walking, calm speech, neutral expressions, no distinct gesture.","Low: an extended arm, a surprised or sad expression, or five or more people in view.","Moderate: running, a person lying on the ground, both hands raised, a fearful, disgusted or angry expression, or a raised voice.","High: a fall to the ground, a hand in contact with another person, or shouting.","Very high: a firearm aimed at a person at close range, or gunshots heard in the audio."];
 const CH=[["body","Body movement"],["gesture","Gesture"],["face","Facial expression"],["voice","Voice"]];
 const CUE={1:"Hand raised",2:"Hand near head",4:"Lying position",8:"Arm extended"};
 const CASES=[
@@ -279,9 +285,17 @@ const CASES=[
  {id:"officers",file:"c34.json",name:"Handcuffing, several officers",
   scen:"Several officers stand around a handcuffed man lying on the ground in a parking lot. One officer pulls him up by his handcuffed arms; he is then lowered again while the officers stand by."},
  {id:"pointing",file:"c17.json",name:"Directions in a store",
-  scen:"Officers walk through a grocery store. The officer wearing the camera points in a direction; the other officers look, respond and move off that way. A store employee passes by."}];
+  scen:"Officers walk through a grocery store. The officer wearing the camera points in a direction; the other officers look, respond and move off that way. A store employee passes by."},
+ {id:"chase",file:"c47.json",name:"Foot chase and gunfire",
+  scen:"Seen from a patrol car’s dash camera, a man runs along the sidewalk with the car following. An officer gets out and confronts him on a bridge; the man turns towards the officer, shots are fired and he falls."},
+ {id:"shots",file:"c13.json",name:"Shots fired at a house",
+  scen:"At the front of a house, the officer wearing the camera calls out “shots fired”, runs across the yard and takes cover behind a parked car with a firearm drawn. Gunshots are heard in the audio."},
+ {id:"night",file:"c20.json",name:"Night chase on a sidewalk",
+  scen:"At night, an officer chases a man in a red shirt across a street. Gunshots are heard, and the man falls onto the sidewalk and stays on the ground."},
+ {id:"standoff",file:"c62.json",name:"Standoff on a sidewalk",
+  scen:"On a sidewalk, officers order a man to take his hand out of his pocket and put his gun down while a man in a grey vest stands nearby. Shots are fired, the man falls, and the officers keep him covered and tell him not to touch the gun."}];
 const TOUR=[
- {c:"calm",at:5.0,hold:8,ch:"Overview",say:"Five body-camera clips. In each, the models detect every person, track them, estimate their pose and read their facial expression. These signals are combined into a scene assessment every second."},
+ {c:"calm",at:5.0,hold:8,ch:"Overview",say:"Nine police camera clips, now with sound. In each, the models detect every person, track them, estimate their pose, read their facial expression and listen to the voice. These signals are combined into a scene assessment every second."},
  {c:"calm",from:5.0,to:24.0,rate:1,ch:"1 · Traffic stop",say:"The driver steps out, talks with the officer and waits on the sidewalk. Each person's expression and gesture are shown next to them as the clip plays."},
  {c:"tense",at:33.0,hold:6,ch:"2 · Arrest behind a house",say:"A search behind a house, seen from the officer wearing the camera. The person found in the recycling bin is tracked as Civilian 1."},
  {c:"tense",from:33.0,to:46.0,rate:.5,ch:"2 · Arrest behind a house",say:"He comes out of the bin with his hands up and goes to the ground. Raised hands, the lying position and his expression are detected frame by frame."},
@@ -293,6 +307,10 @@ const TOUR=[
  {c:"officers",from:46.0,to:67.0,rate:.75,ch:"4 · Handcuffing, several officers",say:"Contact between the officer and the handcuffed person is detected while he is pulled up."},
  {c:"pointing",at:20.0,hold:5,ch:"5 · Directions in a store",say:"Officers in a grocery store."},
  {c:"pointing",from:20.0,to:28.0,rate:.5,ch:"5 · Directions in a store",say:"The officer wearing the camera points the way; the other officers look and move off. No escalation cue is detected."},
+ {c:"chase",from:33.0,to:48.0,rate:.75,ch:"6 · Foot chase and gunfire",say:"A dash-camera view. The man who ran is tracked as Civilian 1 and the officer who gets out as Officer 1. The gunshots at the end are picked up from the audio, which sets the scene to level 5."},
+ {c:"shots",from:115.0,to:127.0,rate:1,ch:"7 · Shots fired at a house",say:"Few people are in view here, so the voice carries the assessment: the officer shouting “shots fired” raises it, and the gunshots in the audio take it to level 5. The captions run along the bottom."},
+ {c:"night",from:41.0,to:54.0,rate:.75,ch:"8 · Night chase on a sidewalk",say:"Low light and a fast-moving camera. The man in the red shirt is still tracked; gunshots are heard, he falls, and the fall to the ground is detected."},
+ {c:"standoff",from:40.0,to:62.0,rate:.75,ch:"9 · Standoff on a sidewalk",say:"The commands “Get your hand out of your pocket now! Get your gun down!” are captioned and read as a raised voice. The firearm aimed at the man keeps the scene at level 5 afterwards."},
  {c:"pointing",at:27.9,hold:9,ch:"Summary",say:"Each clip is read the same way: detection, tracking, pose, expression and gestures, combined into a scene assessment every second."}];
 const $=id=>document.getElementById(id);const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
 const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
