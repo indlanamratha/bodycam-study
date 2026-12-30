@@ -295,7 +295,7 @@ const CASES=[
  {id:"standoff",file:"c62.json",name:"Standoff on a sidewalk",
   scen:"On a sidewalk, officers order a man to take his hand out of his pocket and put his gun down while a man in a grey vest stands nearby. Shots are fired, the man falls, and the officers keep him covered and tell him not to touch the gun."}];
 const TOUR=[
- {c:"calm",at:5.0,hold:8,ch:"Overview",say:"Nine police camera clips, now with sound. In each, the models detect every person, track them, estimate their pose, read their facial expression and listen to the voice. These signals are combined into a scene assessment every second."},
+ {c:"calm",at:5.0,hold:11.4,ch:"Overview",say:"Nine police camera clips, now with sound. In each, the models detect every person, track them, estimate their pose, read their facial expression and listen to the voice. These signals are combined into a scene assessment every second."},
  {c:"calm",from:5.0,to:24.0,rate:1,ch:"1 · Traffic stop",say:"The driver steps out, talks with the officer and waits on the sidewalk. Each person's expression and gesture are shown next to them as the clip plays."},
  {c:"tense",at:33.0,hold:6,ch:"2 · Arrest behind a house",say:"A search behind a house, seen from the officer wearing the camera. The person found in the recycling bin is tracked as Civilian 1."},
  {c:"tense",from:33.0,to:46.0,rate:.5,ch:"2 · Arrest behind a house",say:"He comes out of the bin with his hands up and goes to the ground. Raised hands, the lying position and his expression are detected frame by frame."},
@@ -307,11 +307,12 @@ const TOUR=[
  {c:"officers",from:46.0,to:67.0,rate:.75,ch:"4 · Handcuffing, several officers",say:"Contact between the officer and the handcuffed person is detected while he is pulled up."},
  {c:"pointing",at:20.0,hold:5,ch:"5 · Directions in a store",say:"Officers in a grocery store."},
  {c:"pointing",from:20.0,to:28.0,rate:.5,ch:"5 · Directions in a store",say:"The officer wearing the camera points the way; the other officers look and move off. No escalation cue is detected."},
- {c:"chase",from:33.0,to:48.0,rate:.75,ch:"6 · Foot chase and gunfire",say:"A dash-camera view. The man who ran is tracked as Civilian 1 and the officer who gets out as Officer 1. The gunshots at the end are picked up from the audio, which sets the scene to level 5."},
+ {c:"chase",from:30.0,to:48.0,rate:.75,ch:"6 · Foot chase and gunfire",say:"A dash-camera view. The man who ran is tracked as Civilian 1 and the officer who gets out as Officer 1. The gunshots at the end are picked up from the audio, which sets the scene to level 5."},
  {c:"shots",from:115.0,to:127.0,rate:1,ch:"7 · Shots fired at a house",say:"Few people are in view here, so the voice carries the assessment: the officer shouting “shots fired” raises it, and the gunshots in the audio take it to level 5. The captions run along the bottom."},
  {c:"night",from:41.0,to:54.0,rate:.75,ch:"8 · Night chase on a sidewalk",say:"Low light and a fast-moving camera. The man in the red shirt is still tracked; gunshots are heard, he falls, and the fall to the ground is detected."},
- {c:"standoff",from:40.0,to:62.0,rate:.75,ch:"9 · Standoff on a sidewalk",say:"The commands “Get your hand out of your pocket now! Get your gun down!” are captioned and read as a raised voice. The firearm aimed at the man keeps the scene at level 5 afterwards."},
- {c:"pointing",at:27.9,hold:9,ch:"Summary",say:"Each clip is read the same way: detection, tracking, pose, expression and gestures, combined into a scene assessment every second."}];
+ {c:"standoff",from:36.0,to:62.0,rate:.75,ch:"9 · Standoff on a sidewalk",say:"The commands “Get your hand out of your pocket now! Get your gun down!” are captioned and read as a raised voice. The firearm aimed at the man keeps the scene at level 5 afterwards."},
+ {c:"standoff",at:61.5,hold:9.67,ch:"Summary",say:"On Dr. Zhu\u2019s 32 test segments, the pipeline matches the reference risk level in 11, Gemini 4 Hydrogen in 12 and Gemini 3.8 Flash in 17. Combined with Gemini\u2019s weapon reports it reaches 16, and on scenes rated 2 to 4 it is the most accurate of the three."}
+];
 const $=id=>document.getElementById(id);const probe=document.createElement("i");probe.style.display="none";document.body.appendChild(probe);
 const css=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -417,7 +418,7 @@ function open(id){
   $("cId").textContent=`${c.clip} · ${fmt(c.start).slice(1)}–${fmt(c.end).slice(1)}`;$("cTitle").textContent=k.name;$("cScen").textContent=k.scen;
   const rs=c.segments.map(g=>g.risk),rl=Math.min(...rs),rh=Math.max(...rs);
   $("cFacts").innerHTML=[["Setting",c.location],["Encounter",c.type],["People tracked",Object.values(c.people).filter(p=>p.track).length],["Scene assessment",rl===rh?`${rl} throughout`:`${rl} to ${rh}`]].map(([a,b])=>`<div>${a}<b>${esc(b)}</b></div>`).join("");
-  vid.poster="po_"+c.video.replace(".mp4",".jpg");vid.src=c.video;vid.currentTime=0;vid.playbackRate=+document.querySelector("[data-rate][aria-pressed=true]").dataset.rate;
+  vid.poster="po_"+c.video.replace(".mp4",".jpg");vid.src=c.video;vid.currentTime=0;{const rb=document.querySelector("[data-rate][aria-pressed=true]");vid.playbackRate=rb?+rb.dataset.rate:(tour&&TOUR[tour.i]&&TOUR[tour.i].rate)||1;}
   drawLanes();draw(true);syncPlay();
 }
 function route(){
